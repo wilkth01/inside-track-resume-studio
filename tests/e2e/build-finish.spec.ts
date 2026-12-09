@@ -28,6 +28,14 @@ test.describe("Build entry and Finish", () => {
     }
     await expect(page.getByRole("status").filter({ hasText: "All changes saved" })).toBeVisible();
 
+    // Print to PDF: letter size, only the resume (no app chrome), one page for a one-page resume.
+    for (const t of ["Basic", "Creative"]) {
+      await page.getByRole("radio", { name: t }).check({ force: true });
+      const pdf = (await page.pdf({ preferCSSPageSize: true, printBackground: true })).toString("latin1");
+      expect(pdf.match(/\/Type\s*\/Page[^s]/g)?.length, `${t} page count`).toBe(1);
+      expect(pdf).toMatch(/\/MediaBox\s*\[0 0 612 792\]/);
+    }
+
     // Section reorder
     await page.getByRole("button", { name: "Move Experience up" }).click();
     await expect(page.locator("ol li").filter({ hasText: "Experience" }).first()).toContainText("1");

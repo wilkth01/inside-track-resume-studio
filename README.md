@@ -1,36 +1,98 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Inside Track Resume Studio
 
-## Getting Started
+A proof of concept for Widener University Career Design & Development (CDD). Students can **review** a resume they already have (score, rubric breakdown, line-by-line suggestions, keyword coverage, a chat about the review) or **build** one through three pathways: Coach Me (a guided conversation), Inside Track (the CDD poster as an interactive map) and Fill It In (a form). Every pathway edits the same resume, which exports to four templates as Word or PDF. Staff get a dashboard, a rubric editor with calibration, keyword lists, sample postings and usage settings.
 
-First, run the development server:
+**It runs entirely offline in mock mode.** No API key is needed. All student records are fictional demo data.
 
-```bash
+Status, decisions and known limitations: [`PROGRESS.md`](PROGRESS.md). Final screenshots of every route at three widths: [`screenshots/final/`](screenshots/final/).
+
+---
+
+## Setup on Windows
+
+You need **Node.js 22 LTS** (built and tested on 22.23) and **Git**. Use PowerShell or Windows Terminal; no WSL or bash is needed.
+
+```powershell
+git clone https://github.com/wilkth01/inside-track-resume-studio.git
+cd inside-track-resume-studio
+npm install
+Copy-Item .env.example .env.local
+notepad .env.local          # set ADMIN_PASSWORD and SESSION_SECRET (see below)
+npx prisma migrate deploy   # creates dev.db
+npm run db:seed             # loads the fictional demo
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000>.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Students:** use the app without signing in, or go to **Sign In** and pick one of the eight demo students (each has a resume and past reviews).
+- **Staff:** **Staff Sign In** in the footer, or <http://localhost:3000/admin>, with the `ADMIN_PASSWORD` from `.env.local`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`npm install` downloads Prisma's engines and compiles `better-sqlite3`. If that fails behind a campus proxy, set `HTTPS_PROXY` and try again; if `better-sqlite3` cannot build, install the "Desktop development with C++" workload from Visual Studio Build Tools.
 
-## Learn More
+## Environment Variables
 
-To learn more about Next.js, take a look at the following resources:
+All settings live in `.env.local`, which is git-ignored. **API keys go only in `.env.local`.**
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Variable | Default | What it does |
+|---|---|---|
+| `LLM_PROVIDER` | `mock` | `mock`, `anthropic` or `openai`. |
+| `LLM_MODEL` | `claude-sonnet-5-5` for Anthropic | Main model (scoring, feedback, coaching, chat). Required for `openai`. |
+| `LLM_MODEL_FAST` | `claude-haiku-5-5` for Anthropic | Cheaper model for parsing resumes and postings. |
+| `ANTHROPIC_API_KEY` | empty | Needed only when `LLM_PROVIDER=anthropic`. |
+| `OPENAI_API_KEY` | empty | Needed only when `LLM_PROVIDER=openai` (any OpenAI-compatible endpoint). |
+| `ADMIN_PASSWORD` | `change-me` | Shared staff password. Staff sign-in is refused if it is not set. |
+| `SESSION_SECRET` | built-in demo value | Signs session cookies. Set any long random string. |
+| `DATABASE_URL` | `file:./dev.db` | SQLite file. |
+| `COUNSELOR_BOOKING_URL` | `https://example.com/book` | Placeholder target for every "Book a Counselor" link. CDD should supply the real one. |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Mock Mode
 
-## Deploy on Vercel
+`LLM_PROVIDER=mock` (the default) replaces every model call with deterministic local logic: resume parsing, rubric scoring, line feedback, coach turns, phrasing help, posting analysis, keyword suggestions and streamed chat replies. Every screen works, nothing leaves the machine, and nothing costs money. Mock output is plausible but simple; it is for demonstrating the flow, not for judging feedback quality.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Switching to a Real Provider
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. In `.env.local`, set `LLM_PROVIDER=anthropic` and `ANTHROPIC_API_KEY=...` (or `LLM_PROVIDER=openai`, `OPENAI_API_KEY` and `LLM_MODEL`).
+2. Restart `npm run dev`. Environment changes are only read at startup.
+3. Check **Admin > Settings**: it shows the provider, the models, and whether the key is present (never the key itself), plus token use and estimated cost per task and model.
+
+With a real provider, the student's name, email, phone and links are replaced with placeholders before text is sent and restored in the reply. Every call is logged to the `LlmCall` table. Estimated prices are in `lib/llm/pricing.ts`; update them when prices change. Responses are validated against a schema and retried once.
+
+Reset Demo Data always seeds with the mock, even when a real provider is configured, so a reset never spends tokens.
+
+## Resetting the Demo
+
+- **In the app:** Admin > Settings > Reset Demo Data (type RESET to confirm). This deletes everything, including rubric and keyword edits, and reloads the fictional demo.
+- **From the terminal:** `npm run db:seed` does the same. `npm run db:reset` also drops and re-creates the database.
+- Admin > Settings also has **Delete Student Data Older Than N Days**, a demonstration of a retention control. It previews counts before deleting.
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server on port 3000. |
+| `npm run build` then `npm start` | Production build and server. |
+| `npm run typecheck` / `npm run lint` / `npm test` | TypeScript, ESLint, Vitest unit tests. |
+| `npm run test:e2e` | Playwright end-to-end tests. Starts its own server on port 3100 with a separate `e2e.db` and `.next-e2e` folder, so it doesn't touch your demo data. Set `PW_CHANNEL=chrome` (or `msedge`) to use an installed browser instead of downloading Playwright's. |
+| `npm run screenshots` | With `npm run dev` running: screenshots every route at 1440, 768 and 390 px into `screenshots/final/`, and reports console errors and axe-core accessibility violations. |
+
+## Architecture
+
+- **Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4.** Brand tokens and base styles come from the CDD brand folder (`styles/`), mapped into Tailwind in `app/globals.css`. The Widener wordmark is the official logo file, never re-set in type.
+- **Data:** Prisma 7 with SQLite (`prisma/schema.prisma`). Demo data is built by `lib/seed/seedAll.ts` from `lib/seed-data/`; seeded reviews run through the real review pipeline, so the dashboards and the review pages agree.
+- **AI layer (`lib/llm/`):** one interface with mock, Anthropic and OpenAI-compatible backends; prompts in `lib/llm/prompts/`, one per task; Zod schemas; redaction; logging; pricing. Callers use `lib/llm/tasks.ts` and never talk to a provider directly.
+- **Review path:** `lib/parse/` (PDF, DOCX, text to numbered lines), `lib/checks/` (deterministic checks and keyword matching), `lib/review/pipeline.ts` (checks + rubric scoring + line feedback + keyword report). UI in `components/review/`.
+- **Build paths:** one `ResumeData` shape (`lib/resume/`) shared by Coach (`components/build/CoachView.tsx`, `lib/coach/`), Inside Track (`components/insideTrack/`, map geometry in `lib/insideTrack/map.ts`) and the form (`components/build/FormBuilder.tsx`). Drafts autosave through `PATCH /api/resume/[id]`.
+- **Templates and export:** `components/templates/ResumeDocument.tsx` renders Basic, Professional, Creative and Academic CV; `lib/export/resumeDocx.ts` writes Word files with real Word styles and bullet numbering; PDF is the browser's print to letter size.
+- **Accounts:** guests get an anonymous user on first use; demo sign-in has no passwords and moves guest work to the account. Staff use a shared password and a signed cookie (`lib/session.ts`). Staff can open student reviews read-only.
+- **Admin (`app/admin/`, `lib/admin/`):** dashboard aggregates from `UsageEvent` and reviews (every chart has a table view and CSV); rubric versions with draft, calibration and publish; keyword lists and the suggestion queue; postings; settings.
+
+## What a Production Version Would Need
+
+- **Single sign-on** through Widener's identity provider, with per-person staff roles and an audit log of rubric and keyword changes. The shared staff password and password-free student sign-in are demo shortcuts.
+- **Hosting** on a university-approved platform with a managed database (PostgreSQL rather than a local SQLite file), backups, HTTPS and monitoring.
+- **Data agreements:** a signed agreement with the AI provider (no training on student data, retention limits), FERPA review, and a privacy notice students see before they upload.
+- **A real retention policy** set with the registrar and counsel, replacing the demonstration control.
+- **An accessibility audit** by a person with assistive technology (screen readers, voice control, magnification). Automated checks pass here, but they catch only part of the problems.
+- **A CDD-authored rubric and keyword lists.** The rubric, descriptors, calibration samples and lists in this demo are placeholders written to show how the tools work; CDD counselors should replace them and calibrate against their own scored resumes.
+- Real figures for the landing page (currently `[#]` placeholders), the real counselor booking link, and a load and cost estimate for a semester of use.

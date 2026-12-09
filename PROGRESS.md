@@ -3,7 +3,7 @@
 Read this first after a context reset.
 
 ## Current milestone
-M13 README and final summary
+All milestones done (M1-M13). See Final Summary at the end.
 
 ## Done
 - **M1 Scaffold & foundations:** Next.js 16.5 (App Router, Turbopack), TypeScript strict, Tailwind 4 mapped onto brand tokens (`app/globals.css` `@theme inline`), Prisma 7 + SQLite via better-sqlite3 adapter, ESLint, Vitest, Playwright. Brand assets in `brand/` (source) and `public/brand/` (served). Global chrome (utility bar, header with official logo, poster footer band). `/styleguide`.
@@ -23,8 +23,7 @@ M13 README and final summary
 
 - **M12 Polish:** every route (23, including admin and a branded 404) audited at 1440, 768 and 390 with a Playwright script that records console errors and warnings and runs axe-core (WCAG 2.1 A/AA plus best practices). Fixed: label-in-name mismatches (review line buttons, Inside Track stations on map and mobile, My Resumes buttons), resume-template sections that created duplicate landmarks inside the builder preview, utility bar outside any landmark, a keyboard-unreachable scrolling table in Settings, the focus ring that showed on programmatically focused step headings, the coach skills tray covering the answer box on 900px-tall screens (now above the chat, and the chat height follows the viewport), cramped review actions at tablet width, the rubric-version chart label, a server crash on Rubric caused by passing a callback prop from a server page, and Next's unbranded 404. Final state: axe reports no violations on any route at 1440 or 390; the only console message is the 404 page's own 404 status. Lighthouse (13.7, headless Chrome, dev server): accessibility 100 and best practices 100 on landing, review results, Inside Track and admin dashboard. Screenshots: `screenshots/final/` (69 files).
 
-## Next
-M13: README and final summary.
+- **M13 Docs:** `README.md` covers Windows setup, environment variables, mock mode, switching providers, resetting the demo, scripts, architecture and what production would need. `npm run screenshots` now runs the route audit (`scripts/audit-routes.mjs`); the old Playwright "screenshots" project had no spec and was removed.
 
 ## Decisions
 - `cacheComponents` is off. Pages read per-user SQLite data; dynamic-by-default is simpler for a local demo.
@@ -53,3 +52,30 @@ M13: README and final summary.
 - DOCX files were checked by converting with LibreOffice and inspecting styles with python-docx. They have not been opened in Microsoft Word.
 - The on-screen page-break guides are approximate; the print dialog decides real page breaks.
 - Scanned (image-only) PDFs aren't OCR'd; the student is asked to paste text instead.
+
+
+## Definition of Done (BUILD_PLAN 14) Status
+Verified in mock mode by the end-to-end suite (22 tests in `tests/e2e/`) unless noted.
+- Review: PDF, DOCX and paste uploads; all three review types; accept/edit/dismiss logged; streamed chat; re-review score change. Pass.
+- Build: upload pre-fill and start fresh; Coach end to end; Inside Track (all 12 stations, Help Me Phrase This, skills tray, overview, non-linear jumps, Finish); form; switching pathways keeps data; four templates; Send to Review from Finish. Pass.
+- Print to PDF: pass in Chrome on Linux. A final check found that printing from Finish included the app's gray background and padding and pushed Creative and Academic CV onto a blank second page; fixed in `templates.css`, and `build-finish.spec.ts` now prints Basic and Creative to PDF and asserts one letter-size page. Not checked in Edge on Windows.
+- **DOCX opens cleanly in Word: not verified.** Checked with LibreOffice and python-docx only. Tom needs to open one in Word.
+- Admin: login, dashboard charts with seeded data and every CSV, users table and detail, rubric draft/edit/calibrate/publish with new reviews on the new version, keyword CRUD + CSV import/export + suggestion approval, settings with token and cost tracking, Reset Demo Data. Pass.
+- typecheck, lint, unit tests (55) and e2e (22) pass.
+- No console errors or warnings on any route (the 404 page logs its own 404 status, which is expected).
+- Lighthouse accessibility 100 on landing, review results, Inside Track and admin dashboard (dev server, headless Chrome on Linux).
+- Inside Track keyboard operation and reduced motion: covered by e2e.
+- **Inside Track smoothness: partly verified.** 0 dropped frames in a headless Chrome trace with software rendering; not measured on a mid-range Windows laptop or in Edge.
+- Final screenshots: `screenshots/final/`, every route at 1440, 768 and 390, all reviewed.
+- No emoji or banned vocabulary (scanned); Title Case headings and verb-first buttons (reviewed by eye).
+- **Real provider: not verified.** No API key was available; the Anthropic and OpenAI backends are written against the current SDKs but have never made a live call.
+- **Windows: not verified.** Built on Linux; scripts use cross-env and no shell-specific syntax.
+
+## Final Summary
+**What was built:** a local proof of concept with a review path (upload or paste, three review types, score and rubric breakdown, line-by-line suggestions with accept/edit/dismiss, keyword coverage, streamed chat, re-review), three build pathways over one resume (Coach Me, the Inside Track poster map, Fill It In), four templates with Word and PDF export, demo sign-in with My Resumes, and a staff area (dashboard with table views and CSV, users, rubric versions with calibration, keyword lists with a suggestion queue, sample postings, usage/cost settings, reset and retention controls).
+
+**How to run:** see README "Setup on Windows": `npm install`, copy `.env.example` to `.env.local`, `npx prisma migrate deploy`, `npm run db:seed`, `npm run dev`, open http://localhost:3000. Staff area at /admin with `ADMIN_PASSWORD`.
+
+**Real API key:** set `LLM_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` in `.env.local` and restart; Admin > Settings confirms the key is present and tracks cost.
+
+**Biggest limitations:** never run on Windows, never opened in Word, never called a real model; demo-grade auth (shared staff password, password-free student sign-in); placeholder rubric, keyword lists, landing figures and booking link that CDD must replace; no manual screen-reader audit. Details in "Known issues / limitations" above.
