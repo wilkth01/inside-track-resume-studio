@@ -6,7 +6,7 @@ Read this first after a context reset.
 All milestones done (M1-M13). See Final Summary at the end.
 
 ## Done
-- **M1 Scaffold & foundations:** Next.js 16.5 (App Router, Turbopack), TypeScript strict, Tailwind 4 mapped onto brand tokens (`app/globals.css` `@theme inline`), Prisma 7 + SQLite via better-sqlite3 adapter, ESLint, Vitest, Playwright. Brand assets in `brand/` (source) and `public/brand/` (served). Global chrome (utility bar, header with official logo, poster footer band). `/styleguide`.
+- **M1 Scaffold & foundations:** Next.js 16.5 (App Router, Turbopack), TypeScript strict, Tailwind 4 mapped onto brand tokens (`app/globals.css` `@theme inline`), Prisma 7 + SQLite (originally better-sqlite3; now the libSQL adapter, see Windows note), ESLint, Vitest, Playwright. Brand assets in `brand/` (source) and `public/brand/` (served). Global chrome (utility bar, header with official logo, poster footer band). `/styleguide`.
 - **M2 Data & seeds:** full schema (`prisma/schema.prisma`), `prisma/seed.ts` builds rubrics v0/v1 (resume) and v1 (CV), keyword lists, postings, calibration samples, 8 named fictional students plus 60 background students over 8 weeks. Every seeded review is produced by the real mock pipeline, so review pages and dashboards agree.
 - **M3 LLM layer:** `lib/llm/` adapter with mock, Anthropic and OpenAI backends, Zod validation with one retry, PII redaction for real providers, `LlmCall` logging with cost estimates.
 - **M4 Parsing & checks:** PDF (unpdf, lines rebuilt from text positions), DOCX (mammoth, list items become bullets), TXT extraction with a 5 MB cap and friendly errors; line numbering; all BUILD_PLAN §6.2 checks; keyword matcher with stemming and synonyms.
@@ -46,7 +46,7 @@ All milestones done (M1-M13). See Final Summary at the end.
 - **Inside Track live preview:** it lives in the docked panel (Show Live Preview) instead of a permanent right column, because a permanent column would leave the map too small to read. This is a deliberate deviation from 7.1's "persistent" preview.
 - **Inside Track performance:** a headless Chrome rAF trace at 1440 x 900 measured 0 dropped frames (16.7ms median and p95) for the intro and for a Name-to-Longer-term jump with camera move and panel expansion. An earlier version (dots faded as clipped layers, CSS-animated line draw) dropped half its intro frames; both were replaced. This was software rendering in a container, not a mid-range laptop, and not Edge. Tom should still check it in Chrome and Edge DevTools Performance.
 - Notes "in your own words" for each entry are stored in `meta.insideTrack["note:<entryId>"]`; they never print.
-- Development happens on Linux. npm scripts use `cross-env` and avoid shell-specific syntax, but nothing has been run on Windows.
+- Development happens on Linux. npm scripts use `cross-env` and avoid shell-specific syntax. There are no native packages that need compiling.
 - `prisma migrate reset` refuses to run when it detects an AI agent unless given explicit consent; `npm run db:reset` works normally when Tom runs it himself.
 - The Creative template's Word download is single column on purpose (ATS-safe); only the screen/PDF version has the sidebar.
 - DOCX files were checked by converting with LibreOffice and inspecting styles with python-docx. They have not been opened in Microsoft Word.
@@ -69,7 +69,7 @@ Verified in mock mode by the end-to-end suite (22 tests in `tests/e2e/`) unless 
 - Final screenshots: `screenshots/final/`, every route at 1440, 768 and 390, all reviewed.
 - No emoji or banned vocabulary (scanned); Title Case headings and verb-first buttons (reviewed by eye).
 - **Real provider: not verified.** No API key was available; the Anthropic and OpenAI backends are written against the current SDKs but have never made a live call.
-- **Windows: not verified.** Built on Linux; scripts use cross-env and no shell-specific syntax.
+- **Windows:** Tom's first install (Windows, Node 26.13, VS 2019 Build Tools) failed compiling better-sqlite3, which has no prebuilt binary for Node 26. Replaced with the libSQL driver adapter (prebuilt N-API binaries, including win32-x64) and pinned ESLint 9 to clear the peer-dependency warnings. A clean clone now installs, migrates, seeds, builds and serves under Node 26.14 on Linux with no compiler step; the Windows run itself is still Tom's to confirm.
 
 ## Final Summary
 **What was built:** a local proof of concept with a review path (upload or paste, three review types, score and rubric breakdown, line-by-line suggestions with accept/edit/dismiss, keyword coverage, streamed chat, re-review), three build pathways over one resume (Coach Me, the Inside Track poster map, Fill It In), four templates with Word and PDF export, demo sign-in with My Resumes, and a staff area (dashboard with table views and CSV, users, rubric versions with calibration, keyword lists with a suggestion queue, sample postings, usage/cost settings, reset and retention controls).

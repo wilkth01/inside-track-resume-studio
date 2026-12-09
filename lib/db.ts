@@ -1,9 +1,11 @@
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import { PrismaLibSql } from "@prisma/adapter-libsql";
 import { PrismaClient } from "./generated/prisma/client";
 
+// libSQL ships prebuilt N-API binaries (Windows, macOS, Linux) that work on any Node version,
+// so `npm install` needs no C++ build tools. better-sqlite3 failed to compile on Windows + Node 26.
 function makeClient() {
-  const url = (process.env.DATABASE_URL || "file:./dev.db").replace(/^file:/, "");
-  const adapter = new PrismaBetterSqlite3({ url });
+  const url = process.env.DATABASE_URL || "file:./dev.db";
+  const adapter = new PrismaLibSql({ url });
   return new PrismaClient({ adapter });
 }
 

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { pasteAndContinue, startReview, db } from "./helpers";
+import { pasteAndContinue, startReview, query } from "./helpers";
 
 test.describe("Review path", () => {
   test("upload a PDF and get a rubric review", async ({ page }) => {
@@ -65,10 +65,10 @@ test.describe("Review path", () => {
     await card.getByRole("button", { name: "Dismiss" }).click();
     await expect(card.getByText("Dismissed", { exact: true })).toBeVisible();
 
-    const rows = db().prepare("select action from SuggestionAction where reviewId = ? order by createdAt").all(reviewId) as Array<{ action: string }>;
+    const rows = await query<{ action: string }>("select action from SuggestionAction where reviewId = ? order by createdAt", [reviewId]);
     expect(rows.map((r) => r.action)).toEqual(["ACCEPTED", "EDITED", "DISMISSED"]);
-    const events = db().prepare("select count(*) as n from UsageEvent where type = 'suggestion_action' and payload like ?").get(`%${reviewId}%`) as { n: number };
-    expect(events.n).toBe(3);
+    const [events] = await query<{ n: number }>("select count(*) as n from UsageEvent where type = 'suggestion_action' and payload like ?", [`%${reviewId}%`]);
+    expect(Number(events.n)).toBe(3);
 
     // Persisted after reload
     await page.reload();

@@ -1,5 +1,5 @@
 import { expect, type Page } from "@playwright/test";
-import Database from "better-sqlite3";
+import { createClient } from "@libsql/client";
 
 export const SAMPLE_TEXT = `Jordan Example
 jordan.example@widener.edu | 610-555-0100 | Chester, PA
@@ -19,8 +19,14 @@ Volunteer, Chester Food Bank  2023 - 2024
 SKILLS
 Microsoft Excel, customer service, teamwork`;
 
-export function db() {
-  return new Database("e2e.db", { readonly: true });
+/** Reads the e2e database directly (same libSQL driver the app uses; no native build step). */
+export async function query<T>(sql: string, args: Array<string | number> = []): Promise<T[]> {
+  const client = createClient({ url: "file:e2e.db" });
+  try {
+    return (await client.execute({ sql, args })).rows as unknown as T[];
+  } finally {
+    client.close();
+  }
 }
 
 export async function pasteAndContinue(page: Page, text = SAMPLE_TEXT) {

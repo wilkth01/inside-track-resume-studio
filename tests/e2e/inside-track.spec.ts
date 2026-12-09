@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { db } from "./helpers";
+import { query } from "./helpers";
 
 const status = (page: Page) => page.locator("p[aria-live='polite']").filter({ hasText: /Station|Overview/ }).first();
 const station = (page: Page, name: string) => page.getByRole("button", { name: new RegExp(`^${name.replace(/[&()]/g, ".")}\\b.*, station \\d+ of 12`) });
@@ -102,10 +102,8 @@ test("Inside Track: all 12 stations, phrasing help, skills tray, overview jumps,
   // Progress and events were saved.
   await expect(page.getByText("All changes saved")).toBeVisible();
   const id = new URL(page.url()).searchParams.get("id") ?? "";
-  const conn = db();
-  const events = conn.prepare("SELECT COUNT(*) AS n FROM UsageEvent WHERE type = 'inside_track_station_completed'").get() as { n: number };
-  conn.close();
-  expect(events.n).toBeGreaterThanOrEqual(6);
+  const [events] = await query<{ n: number }>("SELECT COUNT(*) AS n FROM UsageEvent WHERE type = 'inside_track_station_completed'");
+  expect(Number(events.n)).toBeGreaterThanOrEqual(6);
 
   // Switching pathways keeps the data.
   await page.getByRole("navigation", { name: "Switch pathway" }).getByRole("link", { name: "Fill It In" }).click();

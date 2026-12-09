@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   // End-to-end tests run a second dev server with their own build folder and database.
   distDir: process.env.NEXT_DIST_DIR || ".next",
-  serverExternalPackages: ["better-sqlite3", "@prisma/adapter-better-sqlite3", "unpdf", "mammoth"],
+  serverExternalPackages: ["@libsql/client", "libsql", "@prisma/adapter-libsql", "unpdf", "mammoth"],
   turbopack: {
     rules: {
       "*.css": {

@@ -10,7 +10,7 @@ Status, decisions and known limitations: [`PROGRESS.md`](PROGRESS.md). Final scr
 
 ## Setup on Windows
 
-You need **Node.js 22 LTS** (built and tested on 22.23) and **Git**. Use PowerShell or Windows Terminal; no WSL or bash is needed.
+You need **Node.js 22.12 or newer** (tested on 22.23 and 26.14) and **Git**. No C++ build tools, Python or Visual Studio are needed: every native package ships a prebuilt Windows binary. Use PowerShell or Windows Terminal; no WSL or bash is needed.
 
 ```powershell
 git clone https://github.com/wilkth01/inside-track-resume-studio.git
@@ -28,7 +28,7 @@ Open <http://localhost:3000>.
 - **Students:** use the app without signing in, or go to **Sign In** and pick one of the eight demo students (each has a resume and past reviews).
 - **Staff:** **Staff Sign In** in the footer, or <http://localhost:3000/admin>, with the `ADMIN_PASSWORD` from `.env.local`.
 
-`npm install` downloads Prisma's engines and compiles `better-sqlite3`. If that fails behind a campus proxy, set `HTTPS_PROXY` and try again; if `better-sqlite3` cannot build, install the "Desktop development with C++" workload from Visual Studio Build Tools.
+`npm install` prints one expected warning (ESLint 9 is marked deprecated; Next's lint plugins don't support ESLint 10 yet). If a previous install failed, delete `node_modules` first (`Remove-Item -Recurse -Force node_modules`); if Windows says a file is in use, close VS Code and any terminal running the app, then try again. Behind a campus proxy, set `HTTPS_PROXY` before installing.
 
 ## Environment Variables
 
@@ -79,7 +79,7 @@ Reset Demo Data always seeds with the mock, even when a real provider is configu
 ## Architecture
 
 - **Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4.** Brand tokens and base styles come from the CDD brand folder (`styles/`), mapped into Tailwind in `app/globals.css`. The Widener wordmark is the official logo file, never re-set in type.
-- **Data:** Prisma 7 with SQLite (`prisma/schema.prisma`). Demo data is built by `lib/seed/seedAll.ts` from `lib/seed-data/`; seeded reviews run through the real review pipeline, so the dashboards and the review pages agree.
+- **Data:** Prisma 7 with SQLite through the libSQL driver adapter (`lib/db.ts`, `prisma/schema.prisma`). libSQL was chosen over better-sqlite3 because it ships prebuilt binaries for every Node version, so Windows installs need no compiler. Demo data is built by `lib/seed/seedAll.ts` from `lib/seed-data/`; seeded reviews run through the real review pipeline, so the dashboards and the review pages agree.
 - **AI layer (`lib/llm/`):** one interface with mock, Anthropic and OpenAI-compatible backends; prompts in `lib/llm/prompts/`, one per task; Zod schemas; redaction; logging; pricing. Callers use `lib/llm/tasks.ts` and never talk to a provider directly.
 - **Review path:** `lib/parse/` (PDF, DOCX, text to numbered lines), `lib/checks/` (deterministic checks and keyword matching), `lib/review/pipeline.ts` (checks + rubric scoring + line feedback + keyword report). UI in `components/review/`.
 - **Build paths:** one `ResumeData` shape (`lib/resume/`) shared by Coach (`components/build/CoachView.tsx`, `lib/coach/`), Inside Track (`components/insideTrack/`, map geometry in `lib/insideTrack/map.ts`) and the form (`components/build/FormBuilder.tsx`). Drafts autosave through `PATCH /api/resume/[id]`.
