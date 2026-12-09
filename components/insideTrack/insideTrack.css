@@ -1,0 +1,58 @@
+/* Inside Track map. The one place the brand's fades-only motion rule is relaxed (BUILD_PLAN 7.4):
+   path drawing, camera moves and a travelling marker. Only transform, opacity and stroke-dashoffset animate. */
+.it-dots { position: absolute; inset: 0; background-image: radial-gradient(circle at 4px 4px, var(--blue-300) 1.15px, transparent 1.5px); background-size: 8px 8px; }
+.it-map { display: block; overflow: visible; user-select: none; }
+.it-title-text { font-family: "Barlow Condensed", var(--font-headline); font-weight: 900; font-size: 116px; letter-spacing: 2px; }
+.it-footer-text { font-family: "Barlow Condensed", var(--font-headline); font-weight: 800; font-size: 21px; letter-spacing: .05em; fill: #fff; }
+.it-label { height: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--wu-dark-blue); font-family: var(--font-ui); pointer-events: none; overflow: hidden; }
+.it-label-title { font-weight: 600; font-size: 17px; line-height: 1.15; letter-spacing: -.01em; }
+.it-label-sub { font-size: 11.5px; line-height: 1.3; color: var(--text-body); margin-top: 3px; }
+.it-label-sum { margin-top: auto; margin-bottom: 2px; font-size: 12px; font-weight: 600; line-height: 1.3; background: var(--blue-50); color: var(--wu-dark-blue); padding: 2px 8px; border-radius: 3px; max-width: 100%; }
+.it-station { cursor: pointer; outline: none; }
+.it-station .it-ring { fill: none; stroke: var(--wu-dark-blue); stroke-width: 3; stroke-dasharray: 6 4; opacity: 0; transition: opacity var(--duration-fast, 150ms) var(--ease-standard); }
+.it-station:hover .it-ring { opacity: .4; }
+.it-station:focus-visible .it-ring { opacity: 1; stroke-dasharray: none; }
+.it-station[aria-expanded="true"] .it-ring { opacity: 1; stroke: var(--wu-yellow); stroke-width: 4; stroke-dasharray: none; }
+.it-halo { fill: var(--wu-yellow); opacity: .35; transform-box: fill-box; transform-origin: center; animation: it-halo 1.8s var(--ease-standard) infinite; }
+@keyframes it-halo { 0% { transform: scale(.6); opacity: .55; } 100% { transform: scale(1.5); opacity: 0; } }
+
+/* Intro: dots in a diagonal wave, title fades up, the track draws, boxes fade in as the line reaches them. */
+.it-wipe { display: none; }
+.it-intro .it-wipe { display: block; }
+.it-intro .it-band { animation: it-fade-out 520ms var(--ease-standard) both; animation-delay: var(--d); }
+.it-intro .it-title { animation: it-fade-up 600ms var(--ease-out) 400ms both; }
+.it-intro .it-station { animation: it-fade 420ms var(--ease-standard) both; animation-delay: var(--d); }
+.it-intro .it-track { animation: it-fade 300ms var(--ease-standard) 2700ms both; }
+.it-intro .it-marker { animation: it-fade 400ms var(--ease-standard) 2800ms both; }
+@keyframes it-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes it-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes it-fade-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+.it-camera { position: absolute; left: 0; top: 0; width: 1200px; height: 750px; transform-origin: 0 0; }
+.it-camera.is-moving { transition: transform 800ms var(--ease-emphasis); will-change: transform; }
+.it-panel-body { animation: it-fade 260ms var(--ease-standard) both; }
+.it-panel-body.is-entering { animation-delay: 220ms; }
+
+/* Mobile: a vertical track with the same box styles. */
+.it-vbox { position: relative; display: block; width: 100%; text-align: left; background: #fff; padding: 14px 16px; border-radius: 10px; color: var(--wu-dark-blue); cursor: pointer; }
+.it-vbox[data-style="yellow"] { border: 3px solid var(--wu-yellow); }
+.it-vbox[data-style="blue"] { border: 3px solid var(--wu-blue); }
+.it-vbox[data-style="navy"] { border: 3px solid var(--wu-dark-blue); }
+.it-vbox[data-style="circle"] { border: 3px solid var(--wu-dark-blue); border-radius: 999px; padding: 18px 28px; text-align: center; }
+.it-vbox[data-style="bracket"] { border-radius: 0; background:
+  linear-gradient(var(--wu-blue), var(--wu-blue)) top left / 14px 2px no-repeat, linear-gradient(var(--wu-blue), var(--wu-blue)) top left / 2px 14px no-repeat,
+  linear-gradient(var(--wu-blue), var(--wu-blue)) top right / 14px 2px no-repeat, linear-gradient(var(--wu-blue), var(--wu-blue)) top right / 2px 14px no-repeat,
+  linear-gradient(var(--wu-blue), var(--wu-blue)) bottom left / 14px 2px no-repeat, linear-gradient(var(--wu-blue), var(--wu-blue)) bottom left / 2px 14px no-repeat,
+  linear-gradient(var(--wu-blue), var(--wu-blue)) bottom right / 14px 2px no-repeat, linear-gradient(var(--wu-blue), var(--wu-blue)) bottom right / 2px 14px no-repeat, #fff; }
+.it-vbox[data-done="true"]:not([data-style="bracket"]) { border-width: 6px; }
+.it-vbox[data-done="true"][data-style="bracket"] { background-size: 18px 4px, 4px 18px, 18px 4px, 4px 18px, 18px 4px, 4px 18px, 18px 4px, 4px 18px, auto; }
+.it-vbox:focus-visible { outline: 3px solid var(--wu-dark-blue); outline-offset: 4px; }
+.it-vmarker { position: absolute; left: 11px; top: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--wu-yellow); box-shadow: 0 0 0 2px var(--wu-dark-blue), 0 0 0 7px rgb(255 229 0 / .4); transition: transform 700ms var(--ease-emphasis); }
+
+@media (prefers-reduced-motion: reduce) {
+  .it-halo { animation: none; opacity: .3; }
+  .it-intro .it-title, .it-intro .it-station, .it-intro .it-marker, .it-intro .it-track { animation: none; }
+  .it-intro .it-wipe { display: none; }
+  .it-camera.is-moving { transition: none; }
+  .it-vmarker { transition: none; }
+}

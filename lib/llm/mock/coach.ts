@@ -7,6 +7,7 @@ import type { ResumePatch } from "@/lib/resume/patch";
 import { DATE_RANGE_RE, EMAIL_RE, PHONE_RE } from "@/lib/parse/heuristic";
 import type { CoachTurn } from "../prompts/coachTurn";
 import { mockPolish } from "./polish";
+import { draftSummary } from "@/lib/insideTrack/stations";
 
 type ExpStation = { id: string; label: string; kind: ExperienceKind; ask: string; example: string };
 export const EXP_STATIONS: ExpStation[] = [
@@ -15,8 +16,8 @@ export const EXP_STATIONS: ExpStation[] = [
   { id: "internships", label: "internship, externship or co-op", kind: "internship", ask: "Have you done an internship, externship, co-op, or clinical rotation?", example: "Marketing intern at Northside Arts" },
   { id: "leadership", label: "leadership experience", kind: "leadership", ask: "Have you led anything? Officer roles, team captain, orientation leader, or running a workshop all count.", example: "Treasurer of the Finance Club" },
   { id: "civic", label: "volunteer or service experience", kind: "volunteer", ask: "Any volunteering, service learning, or advocacy? Helping out regularly at church, a food bank, or caring for a family member counts too.", example: "Volunteer at the Chester food pantry" },
-  { id: "global", label: "global experience", kind: "global", ask: "Have you studied abroad, traveled for a program, or done a cultural immersion experience?", example: "Study abroad in Seville, Spain" },
   { id: "extracurriculars", label: "club, team or activity", kind: "activity", ask: "What about clubs, athletics, or performing arts?", example: "Member of the women's soccer team" },
+  { id: "global", label: "global experience", kind: "global", ask: "Have you studied abroad, traveled for a program, or done a cultural immersion experience?", example: "Study abroad in Seville, Spain" },
 ];
 const STATION_SEQ = ["name", "major", "exploring", ...EXP_STATIONS.map((s) => s.id), "short-term", "long-term", "summary", "done"];
 
@@ -93,12 +94,10 @@ function stationAsk(id: string, resume: ResumeData): CoachTurn {
 }
 
 function summaryOffer(resume: ResumeData): CoachTurn {
-  const plan = resume.meta.insideTrack["short-term"]?.notes?.trim();
-  const major = resume.education[0]?.major;
-  if (!plan || /not sure/i.test(plan)) {
+  const draft = draftSummary(resume);
+  if (!draft) {
     return { reply: "Most undergraduate resumes don't need a summary, so we'll skip it. Your resume is ready: choose a template and download it.", updates: [{ op: "setStation", station: "short-term", status: "done" }], nextStep: "done", quickReplies: ["Choose a Template"] };
   }
-  const draft = `${major ? `${major} student` : "Student"} seeking ${plan.replace(/^(a |an |to )/i, "").replace(/\.$/, "").toLowerCase()}`;
   return { reply: `Here's a one-line summary built from what you told me: "${draft}". Want to use it?`, updates: [], nextStep: "summary:confirm", quickReplies: ["Use This Summary", "Skip the Summary"] };
 }
 

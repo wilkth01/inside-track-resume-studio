@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Send, Check, PencilLine, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { BuildShell } from "./BuildShell";
+import { SkillsTray } from "./SkillsTray";
 import { useDraft, type Draft } from "./useDraft";
-import { COMPETENCIES, COMPETENCY_LABELS, competencyCounts } from "@/lib/resume/types";
+import { COMPETENCY_LABELS } from "@/lib/resume/types";
 import { RAIL, railIndex, type CoachMsg, type Proposal } from "@/lib/coach/types";
 import { cn } from "@/lib/cn";
 
@@ -84,8 +85,6 @@ export function CoachView({ initial, initialMessages, initialStep }: { initial: 
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  const counts = useMemo(() => competencyCounts(draft.data), [draft.data]);
-  const total = Object.values(counts).reduce((a, b) => a + b, 0);
 
   async function send(text: string) {
     if (busy) return;
@@ -197,23 +196,7 @@ export function CoachView({ initial, initialMessages, initialStep }: { initial: 
           </div>
         </section>
 
-        <section aria-labelledby="tray-h" className="sticky bottom-0 z-20 border-t-4 border-wu-yellow bg-white px-4 py-3 shadow-lg">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h2 id="tray-h" className="m-0 flex items-center gap-2 text-base!">
-              Skills Shown
-              <span key={pulse} className={cn("inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-navy px-1.5 text-xs text-white", pulse > 0 && "tray-pulse")} aria-label={`${total} confirmed`}>{total}</span>
-            </h2>
-            {total === 0 ? (
-              <p className="m-0 text-sm text-secondary">Skills appear here as you add bullets.</p>
-            ) : (
-              <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
-                {COMPETENCIES.filter((c) => counts[c] > 0).map((c) => (
-                  <li key={c} className="tag tag-navy fade-in">{COMPETENCY_LABELS[c]} <span className="ml-1 font-bold text-wu-yellow">{counts[c]}</span></li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </section>
+        <SkillsTray data={draft.data} pulse={pulse} className="sticky bottom-0 z-20" />
       </div>
     </BuildShell>
   );

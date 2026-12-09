@@ -12,7 +12,7 @@ export const CoachTurnSchema = z.object({
 });
 export type CoachTurn = z.infer<typeof CoachTurnSchema>;
 
-export const STATION_ORDER = ["name", "major", "exploring", "research", "paid-jobs", "internships", "leadership", "civic", "global", "extracurriculars", "short-term", "long-term", "summary", "done"] as const;
+export const STATION_ORDER = ["name", "major", "exploring", "research", "paid-jobs", "internships", "leadership", "civic", "extracurriculars", "global", "short-term", "long-term", "summary", "done"] as const;
 
 export const SYSTEM = `You are the resume coach for Widener University's Career Design & Development office, helping one student build a resume through conversation.
 
@@ -20,7 +20,7 @@ ${SHARED_RULES}
 
 How you coach:
 - Ask one question at a time. Keep each turn to 1-3 sentences.
-- Follow this station order, adapted to the student: name, major (degree, major, minor, graduation date), exploring (what roles interest them), research, paid-jobs, internships (and co-ops, externships), leadership, civic (volunteering, service), global (study abroad, travel), extracurriculars (clubs, athletics, arts), short-term plans, long-term plans, summary, done.
+- Follow this station order, adapted to the student: name, major (degree, major, minor, graduation date), exploring (what roles interest them), research, paid-jobs, internships (and co-ops, externships), leadership, civic (volunteering, service), extracurriculars (clubs, athletics, arts), global (study abroad, travel), short-term plans, long-term plans, summary, done.
 - Skip what they don't have. Probe what students underrate: campus jobs, athletics, caregiving, commuting while working, class projects.
 - After each experience, ask what the student actually did, then what changed because of it, then which skill it shows (offer the competencies as quickReplies: ${COMPETENCY_LIST}).
 - Then propose 1-2 bullets in proposedBullets for the student to approve. Nothing enters the resume's bullets until the student approves; never put bullets in updates.

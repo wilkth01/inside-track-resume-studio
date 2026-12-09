@@ -3,7 +3,7 @@
 Read this first after a context reset.
 
 ## Current milestone
-M9 Inside Track pathway
+M10 Landing page, sign-in, My Resumes
 
 ## Done
 - **M1 Scaffold & foundations:** Next.js 16.5 (App Router, Turbopack), TypeScript strict, Tailwind 4 mapped onto brand tokens (`app/globals.css` `@theme inline`), Prisma 7 + SQLite via better-sqlite3 adapter, ESLint, Vitest, Playwright. Brand assets in `brand/` (source) and `public/brand/` (served). Global chrome (utility bar, header with official logo, poster footer band). `/styleguide`.
@@ -15,8 +15,10 @@ M9 Inside Track pathway
 - **M7 Form pathway:** `/build/form` inside the shared `BuildShell` (pathway switcher, save status, live preview panel on desktop and a toggle on mobile, Finish). Contact, target/summary, education, experience with kind selector and relevant flag, bullets with Check This Bullet (`/api/assist/bullet`: action verb, number, length, first person, weak phrases) and an optional rewrite that only rephrases, skills, optional CV sections. Drag reorder with @dnd-kit (pointer and keyboard). Validation shows a danger border plus a message. E2E: `tests/e2e/form.spec.ts`.
 - **M8 Coach pathway:** `/build/coach` with the 12-station mini rail, coach bubbles (navy rule) and student bubbles (light blue, square), quick replies, proposed-bullet approval cards (Add to Resume / Edit / Not Quite; only approved bullets enter the resume), skills tray with per-competency counts and a one-shot pulse, summary built only from stated short-term plans, hand-off to Finish. `CoachSession` stores messages and step, so the chat resumes on return. APIs: `/api/coach`, `/api/coach/proposal`. E2E: `tests/e2e/coach.spec.ts`.
 
+- **M9 Inside Track pathway:** `/build/inside-track`. The poster rebuilt as hand-written SVG (viewBox 1200 x 750; the PNG is never displayed): dotted ground, "MY INSIDE TRACK" with a fine inner outline, connector routes traced from the poster, all 12 stations in their poster box styles, navy footer band. Geometry lives in `lib/insideTrack/map.ts` (unit-tested: every connector joins one station's exit to the next station's entry). Intro (once per session, skippable): dot wave, title, track draws, boxes fade in as the line reaches them, marker settles on Name. The marker travels the real track (around box outlines, then the connector) with `getPointAtLength`; newly travelled hops turn from dotted gray to solid royal blue. The camera pans/zooms with an 800ms `--ease-emphasis` transform; the station box expands into a panel docked over the right 40% (46% on tablets) via a transform/opacity FLIP. Panels: poster subtitle, 2-3 prompts, fields, notes in the student's own words, Help Me Phrase This, Add Another, Skip This Station, competency chips (suggested chips are dashed; only a click confirms). Completed boxes get full-weight borders, a navy check badge and a summary line ("1 entry · Leadership"). Overview button, live preview in the dock, shared skills tray, Finish My Resume in the footer band once Name and Major & Minor are complete. Mobile (<768px): vertical track with the same box styles, marker on the line, full-height sheet. Reduced motion: no intro, marker jumps, no camera transition. `inside_track_station_completed` is logged once per station. E2E: `tests/e2e/inside-track.spec.ts` (all 12 stations, keyboard, reduced motion, mobile, pathway switch).
+
 ## Next
-M9 Inside Track map pathway (`/build/inside-track`), the showpiece. `/api/assist/polish` (Help Me Phrase This) is already in place for M9.
+M10 landing page, `/signin` demo students, `/my`.
 
 ## Decisions
 - `cacheComponents` is off. Pages read per-user SQLite data; dynamic-by-default is simpler for a local demo.
@@ -26,6 +28,10 @@ M9 Inside Track map pathway (`/build/inside-track`), the showpiece. `/api/assist
 - E2E runs a second dev server on port 3100 with its own build folder (`.next-e2e`) and database (`e2e.db`), recreated by `tests/e2e/global-setup.ts` using `prisma migrate deploy` + seed.
 
 ## Known issues / limitations
+- **Inside Track station order:** traced from the poster, Civic Engagement connects to Extracurriculars and then Global Experiences, which swaps 9 and 10 relative to the BUILD_PLAN table. Per the plan, the image wins; the coach rail and coach prompts use the same order.
+- **Inside Track live preview:** it lives in the docked panel (Show Live Preview) instead of a permanent right column, because a permanent column would leave the map too small to read. This is a deliberate deviation from 7.1's "persistent" preview.
+- **Inside Track performance:** a headless Chrome rAF trace at 1440 x 900 measured 0 dropped frames (16.7ms median and p95) for the intro and for a Name-to-Longer-term jump with camera move and panel expansion. An earlier version (dots faded as clipped layers, CSS-animated line draw) dropped half its intro frames; both were replaced. This was software rendering in a container, not a mid-range laptop, and not Edge. Tom should still check it in Chrome and Edge DevTools Performance.
+- Notes "in your own words" for each entry are stored in `meta.insideTrack["note:<entryId>"]`; they never print.
 - Development happens on Linux. npm scripts use `cross-env` and avoid shell-specific syntax, but nothing has been run on Windows.
 - `prisma migrate reset` refuses to run when it detects an AI agent unless given explicit consent; `npm run db:reset` works normally when Tom runs it himself.
 - The Creative template's Word download is single column on purpose (ATS-safe); only the screen/PDF version has the sidebar.

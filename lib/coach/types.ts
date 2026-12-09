@@ -13,8 +13,8 @@ export const RAIL: Array<{ id: string; short: string; label: string }> = [
   { id: "internships", short: "Internships", label: "Internships, Externships, & Co-ops" },
   { id: "leadership", short: "Leadership", label: "Leadership Experiences" },
   { id: "civic", short: "Civic", label: "Civic Engagement" },
-  { id: "global", short: "Global", label: "Global Experiences" },
   { id: "extracurriculars", short: "Activities", label: "Extracurriculars" },
+  { id: "global", short: "Global", label: "Global Experiences" },
   { id: "short-term", short: "Short-term", label: "Short-term Plans" },
   { id: "long-term", short: "Long-term", label: "Longer-term Plans" },
 ];

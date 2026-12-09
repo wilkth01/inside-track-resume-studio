@@ -59,8 +59,8 @@ export const STATION_IDS = [
   "internships",
   "leadership",
   "civic",
-  "global",
   "extracurriculars",
+  "global",
   "short-term",
   "long-term",
 ] as const;
