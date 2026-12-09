@@ -1,5 +1,6 @@
 "use client";
 
+import { scoreBand } from "@/lib/review/band";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Download, FilePenLine, RefreshCw, MessageSquare, ChevronLeft, ChevronRight, Undo2, Check } from "lucide-react";
@@ -39,13 +40,6 @@ function workingLines(text: string): Record<string, string> {
   let n = 0;
   for (const l of text.split("\n")) if (l.trim()) out[`L${++n}`] = l.trim().replace(/^[•●▪◦‣∙*·]\s*|^[-–—]\s+/, "");
   return out;
-}
-
-function scoreBand(s: number) {
-  if (s >= 85) return "Ready to Send";
-  if (s >= 70) return "Almost There";
-  if (s >= 55) return "Building";
-  return "Getting Started";
 }
 
 export function ReviewResults({ review, initialStatus, initialChat }: { review: ResultsData; initialStatus: Record<string, string>; initialChat: Array<{ role: "user" | "assistant"; content: string }> }) {

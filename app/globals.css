@@ -286,3 +286,18 @@
   .tray-pulse { animation: tray-pulse 700ms var(--ease-standard, ease-out) 1; }
   @media (prefers-reduced-motion: reduce) { .tray-pulse { animation: none; } }
 }
+
+/* Landing: the track draws once to both station cards (a small use of the Inside Track motion exception). */
+@layer components {
+  .lt { animation: 300ms var(--ease-standard) var(--d) both; }
+  .lt-v { transform-origin: top; animation-name: lt-y; }
+  .lt-hl { transform-origin: right; animation-name: lt-x; }
+  .lt-hr { transform-origin: left; animation-name: lt-x; }
+  .landing-card { animation: fade-in var(--duration-reveal) var(--ease-out) 950ms both; }
+  @keyframes lt-y { from { scale: 1 0; } to { scale: 1 1; } }
+  @keyframes lt-x { from { scale: 0 1; } to { scale: 1 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .lt { animation: none; }
+    .landing-card { animation: none; }
+  }
+}
