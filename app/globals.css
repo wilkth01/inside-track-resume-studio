@@ -270,6 +270,8 @@
   @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
   @keyframes fade-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
+  :is(h1,h2,h3)[tabindex="-1"]:focus { outline: none; box-shadow: none !important; }
+  .choice:has(input:focus-visible) { outline: 3px solid var(--focus-ring); outline-offset: 2px; box-shadow: 0 0 0 2px var(--focus-ring-inner); position: relative; z-index: 1; }
   .sr-only-focusable:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   .prose-body p { margin-bottom: var(--space-3); }
