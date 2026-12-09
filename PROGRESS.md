@@ -3,7 +3,7 @@
 Read this first after a context reset.
 
 ## Current milestone
-M11 Admin
+M12 Polish
 
 ## Done
 - **M1 Scaffold & foundations:** Next.js 16.5 (App Router, Turbopack), TypeScript strict, Tailwind 4 mapped onto brand tokens (`app/globals.css` `@theme inline`), Prisma 7 + SQLite via better-sqlite3 adapter, ESLint, Vitest, Playwright. Brand assets in `brand/` (source) and `public/brand/` (served). Global chrome (utility bar, header with official logo, poster footer band). `/styleguide`.
@@ -19,8 +19,10 @@ M11 Admin
 
 - **M10 Landing, sign-in, My Resumes:** `/` hero on the dotted ground ("Your Resume, On the INSIDE TRACK"), a start node whose track splits to the Review (blue frame) and Build (yellow frame) cards and draws once on load (transform-only bars; static under reduced motion), a proof-point band of `[#]` placeholders labelled for CDD to confirm, and a navy counselor band. `/signin`: name + email (no passwords) or one of the eight fictional demo students; signing in from a guest session moves the guest's resumes, reviews and events to the account. `/my`: saved resumes (Keep Editing in the last pathway, Download, Review It, two-step Delete) and past reviews as a table, with track-motif empty states. The header no longer says "Signed in as Guest Student". E2E: `tests/e2e/account.spec.ts`.
 
+- **M11 Admin:** `/admin/login` (ADMIN_PASSWORD from `.env.local`, compared in constant time; signed cookie). Every staff page and `/api/admin/*` route is guarded. **Dashboard:** date range, six KPI tiles, weekly active students, reviews vs builds, pathway and review-type mix, Where Students Struggle (criterion averages, lowest first; the seed makes Results & Quantification lowest), score trend with rubric-version markers, most-missed keywords, Inside Track station funnel, template use. Every chart has Show Table and a CSV download (formula-safe CSV); the full event log downloads too. **Users:** search, class-year and major filters, sortable columns, CSV; a student page with reviews, resumes and an activity timeline; staff open reviews read-only (no actions, chat or re-review). **Rubric:** one draft per document type cloned from the published version; sortable criteria with live weight total, four level descriptors, keys; Calibrate scores the counselor-scored samples with the draft and shows exact and within-one agreement plus the biggest gaps; Publish needs a change note, archives the old version, and the next review uses the new one; calibration samples are editable. **Keywords:** lists by category with term counts and updated dates; per-list term CRUD (synonyms, weight, suggested alternative for weak phrases), duplicate checks across terms and synonyms, CSV export and import (merge or replace). Suggestion queue: Refresh Suggestions collects short specific terms from postings analyzed since the last run that appear in no list, runs `suggestKeywords`, guesses the target industry list from the posting's overlap with existing lists, and shows frequency and source postings; staff approve into a chosen list or dismiss. **Postings:** add a sample (analyzed once, then offered to students), toggle sample status, delete (reviews keep their results), view the analysis. **Settings:** provider, models, key present/missing (never shown); calls, failures, tokens, latency and estimated cost by task, provider and model; Reset Demo Data (type RESET; always seeds with the mock LLM via `withMockLlm`, so it is offline and free even when a real provider is configured); Delete Student Data Older Than N Days with a preview of counts first. E2E: `tests/e2e/admin.spec.ts` (7 tests).
+
 ## Next
-M11 admin: dashboard, users, rubric with calibration, keywords with suggestion queue, postings, settings.
+M12 polish: two passes over every route, screenshots at 1440/768/390, keyboard and reduced-motion checks, console errors, Lighthouse attempt.
 
 ## Decisions
 - `cacheComponents` is off. Pages read per-user SQLite data; dynamic-by-default is simpler for a local demo.
@@ -30,6 +32,11 @@ M11 admin: dashboard, users, rubric with calibration, keywords with suggestion q
 - E2E runs a second dev server on port 3100 with its own build folder (`.next-e2e`) and database (`e2e.db`), recreated by `tests/e2e/global-setup.ts` using `prisma migrate deploy` + seed.
 
 ## Known issues / limitations
+- **Staff sign-in is one shared password**, not individual accounts. Production needs Widener SSO and per-person roles. Nothing records which staff member changed a rubric or keyword list.
+- **Seeded usage history:** the Settings usage table includes 40 rows labelled "Seeded Example" (provider `seeded-example`) so the cost columns show realistic numbers in a demo with no real provider. They are flagged in the table and excluded from "This server" totals.
+- **Suggestion quality in mock mode:** the mock posting analyzer only knows terms already in the lists, so suggestions come from short required/preferred skills instead, and some are noise (for example "Poster", "Prior co-op"). With a real provider, `analyzePosting` returns proper keywords. Staff still approve every term.
+- **Retention control** removes reviews and resumes not changed in N days, then student accounts left empty, and unlinks older usage events (totals survive, the person link doesn't). It is a demonstration, not a policy: CDD and the registrar would need to decide the real retention period and whether events should be deleted outright.
+- Seeding moved to `lib/seed/seedAll.ts` so Settings can call it; `prisma/seed.ts` is now a thin runner.
 - Demo sign-in has no passwords by design (BUILD_PLAN 3). Anyone at the computer can sign in as any email; this is not production auth.
 - The landing page proof points are `[#]` placeholders. CDD needs to supply real figures.
 - **Inside Track station order:** traced from the poster, Civic Engagement connects to Extracurriculars and then Global Experiences, which swaps 9 and 10 relative to the BUILD_PLAN table. Per the plan, the image wins; the coach rail and coach prompts use the same order.

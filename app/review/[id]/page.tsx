@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { loadReviewFor } from "@/lib/review/access";
+import { getCurrentUserId } from "@/lib/session";
 import { ReviewResults } from "@/components/review/ReviewResults";
 import type { CriterionScore, KeywordReport, StoredFeedback } from "@/lib/review/pipeline";
 import { toLines } from "@/lib/resume/lines";
@@ -38,6 +39,7 @@ export default async function ReviewResultsPage({ params }: { params: Promise<{ 
       }}
       initialStatus={status}
       initialChat={chat}
+      readOnly={review.userId !== (await getCurrentUserId())}
     />
   );
 }

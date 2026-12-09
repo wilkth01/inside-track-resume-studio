@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { loadReviewFor } from "@/lib/review/access";
+import { loadOwnReview } from "@/lib/review/access";
 import { applyLineEdit, lineMap } from "@/lib/review/working";
 import { logEvent } from "@/lib/usage";
 import { handleError, jsonError } from "@/lib/api";
@@ -16,7 +16,7 @@ const Body = z.object({
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const review = await loadReviewFor(id);
+    const review = await loadOwnReview(id);
     if (!review) return jsonError("We couldn't find that review.", 404);
     const b = Body.safeParse(await req.json());
     if (!b.success) return jsonError("That change couldn't be saved.");

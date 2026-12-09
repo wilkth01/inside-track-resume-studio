@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { loadReviewFor } from "@/lib/review/access";
+import { loadOwnReview } from "@/lib/review/access";
 import { parseResumeText } from "@/lib/llm/tasks";
 import { setDraftId } from "@/lib/session";
 import { handleError, jsonError } from "@/lib/api";
@@ -9,7 +9,7 @@ import { handleError, jsonError } from "@/lib/api";
 export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const review = await loadReviewFor(id);
+    const review = await loadOwnReview(id);
     if (!review) return jsonError("We couldn't find that review.", 404);
     const data = await parseResumeText(review.workingText ?? review.sourceText);
     const resume = await db.resume.create({

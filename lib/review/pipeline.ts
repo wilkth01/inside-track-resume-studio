@@ -190,3 +190,16 @@ export async function runReview(opts: {
   if (!opts.skipEvents) await logEvent(opts.userId, "review_completed", { reviewId: review.id, reviewType: opts.reviewType, overallScore, rubricVersion: rubric.version });
   return review;
 }
+
+/** Scores text against a given set of criteria (used by rubric calibration). Returns AI levels by criterion key. */
+export async function scoreAgainst(text: string, criteria: Array<{ key: string; name: string; weight: number; description: string; levels: Array<{ level: number; label: string; descriptor: string }> }>) {
+  const lines = toLines(text.trim());
+  const lists = await loadLists();
+  const actionVerbs = lists.filter((l) => l.category === "ACTION_VERB").flatMap((l) => l.keywords.map((k) => k.term));
+  const weakPhrases = lists.filter((l) => l.category === "WEAK_PHRASE").flatMap((l) => l.keywords.map((k) => ({ term: k.term, replacement: k.replacement ?? undefined })));
+  const checks = runChecks(text, { actionVerbs, weakPhrases }, lines);
+  const compList = lists.find((l) => l.category === "COMPETENCY");
+  const competencyCount = compList ? matchKeywords(lines, toMatch(compList)).matched.length : 0;
+  const scored = await scoreResume({ numberedText: numbered(lines), criteria, checksSummary: summarizeChecks(checks), contact: heuristicParse(text).contact, mock: { lines, checks, criteria, competencyCount } });
+  return Object.fromEntries(criteria.map((c) => [c.key, scored.criteria.find((x) => x.key === c.key)?.level ?? 2])) as Record<string, number>;
+}

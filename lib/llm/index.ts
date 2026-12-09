@@ -1,4 +1,5 @@
 import "server-only";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { db } from "@/lib/db";
 import { makeProvider } from "./core";
 import { mockBackend } from "./mock";
@@ -7,7 +8,15 @@ import { openaiBackend } from "./providers/openai";
 import { LlmError, type LlmProvider, type RawBackend } from "./types";
 
 export type ProviderName = "mock" | "anthropic" | "openai";
+
+const forceMock = new AsyncLocalStorage<true>();
+/** Runs fn with the mock provider whatever LLM_PROVIDER says (demo seeding must never spend tokens). */
+export function withMockLlm<T>(fn: () => Promise<T>): Promise<T> {
+  return forceMock.run(true, fn);
+}
+
 export function providerName(): ProviderName {
+  if (forceMock.getStore()) return "mock";
   const p = (process.env.LLM_PROVIDER || "mock").toLowerCase();
   return p === "anthropic" || p === "openai" ? p : "mock";
 }

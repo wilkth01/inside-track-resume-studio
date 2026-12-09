@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { loadReviewFor } from "@/lib/review/access";
+import { loadOwnReview } from "@/lib/review/access";
 import { runReview, type ReviewType } from "@/lib/review/pipeline";
 import { handleError, jsonError } from "@/lib/api";
 
@@ -9,7 +9,7 @@ const Body = z.object({ text: z.string().max(40000).optional() });
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const review = await loadReviewFor(id);
+    const review = await loadOwnReview(id);
     if (!review) return jsonError("We couldn't find that review.", 404);
     const b = Body.safeParse(await req.json().catch(() => ({})));
     const text = (b.success && b.data.text?.trim()) || review.workingText || review.sourceText;

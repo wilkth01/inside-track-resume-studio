@@ -42,7 +42,7 @@ function workingLines(text: string): Record<string, string> {
   return out;
 }
 
-export function ReviewResults({ review, initialStatus, initialChat }: { review: ResultsData; initialStatus: Record<string, string>; initialChat: Array<{ role: "user" | "assistant"; content: string }> }) {
+export function ReviewResults({ review, initialStatus, initialChat, readOnly = false }: { review: ResultsData; initialStatus: Record<string, string>; initialChat: Array<{ role: "user" | "assistant"; content: string }>; readOnly?: boolean }) {
   const router = useRouter();
   const [working, setWorking] = useState(review.workingText);
   const [status, setStatus] = useState<Record<string, Status>>(initialStatus as Record<string, Status>);
@@ -159,6 +159,7 @@ export function ReviewResults({ review, initialStatus, initialChat }: { review: 
       onNext={() => move(1)}
       position={`${flagged.indexOf(f.lineId) + 1} of ${flagged.length}`}
       inline={inline}
+      readOnly={readOnly}
     />
   );
 
@@ -203,6 +204,9 @@ export function ReviewResults({ review, initialStatus, initialChat }: { review: 
             </p>
           </div>
 
+          {readOnly ? (
+            <p className="m-0 self-start border-l-4 border-navy bg-white px-4 py-3 text-sm lg:w-[240px]"><strong className="text-heading">Staff view.</strong> This review is read-only. Only the student can act on suggestions or re-review.</p>
+          ) : (
           <div className="flex flex-col gap-3 sm:flex-row lg:w-[240px] lg:flex-col">
             <Button variant="primary" loading={busy === "rereview"} onClick={async () => { const j = await post("rereview", "rereview"); if (j) router.push(`/review/${j.id}`); }}>
               <RefreshCw size={18} aria-hidden="true" /> Re-Review My Edits
@@ -218,6 +222,7 @@ export function ReviewResults({ review, initialStatus, initialChat }: { review: 
             </a>
             {!edited && <p className="m-0 text-xs text-secondary">Accept or edit a few suggestions, then re-review to see your score change.</p>}
           </div>
+          )}
         </div>
       </section>
 
@@ -340,8 +345,8 @@ export function ReviewResults({ review, initialStatus, initialChat }: { review: 
         </aside>
       </div>
 
-      <ReviewChat reviewId={review.id} initial={initialChat} open={chatOpen} onOpenChange={setChatOpen} firstIssueLine={flagged.find((id) => byLine[id].severity === "issue")} />
-      {!chatOpen && (
+      {!readOnly && <ReviewChat reviewId={review.id} initial={initialChat} open={chatOpen} onOpenChange={setChatOpen} firstIssueLine={flagged.find((id) => byLine[id].severity === "issue")} />}
+      {!chatOpen && !readOnly && (
         <button type="button" onClick={() => setChatOpen(true)} className="btn btn-primary fixed right-4 bottom-4 z-30 shadow-lg md:right-8 md:bottom-8 lg:hidden">
           <MessageSquare size={18} aria-hidden="true" /> Ask About This Review
         </button>
@@ -350,10 +355,10 @@ export function ReviewResults({ review, initialStatus, initialChat }: { review: 
   );
 }
 
-function FeedbackCard({ f, original, current, status, busy, onAct, onPrev, onNext, position, inline }: {
+function FeedbackCard({ f, original, current, status, busy, onAct, onPrev, onNext, position, inline, readOnly }: {
   f: StoredFeedback; original: string; current: string; status: Status; busy: string | null;
   onAct: (lineId: string, a: "ACCEPTED" | "EDITED" | "DISMISSED" | "RESTORED", text?: string) => void;
-  onPrev: () => void; onNext: () => void; position: string; inline: boolean;
+  onPrev: () => void; onNext: () => void; position: string; inline: boolean; readOnly?: boolean;
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(f.rewrite ?? current);
@@ -385,7 +390,9 @@ function FeedbackCard({ f, original, current, status, busy, onAct, onPrev, onNex
       )}
       <div className="mt-3"><CompetencyTags items={f.competencies} /></div>
       <div className="mt-5 flex flex-wrap items-center gap-2">
-        {editing ? (
+        {readOnly ? (
+          <span className="text-sm text-secondary">{status && status !== "RESTORED" ? `Student ${status.toLowerCase()} this suggestion.` : "No action taken yet."}</span>
+        ) : editing ? (
           <>
             <Button size="sm" loading={busy === f.lineId + "EDITED"} onClick={() => { onAct(f.lineId, "EDITED", draft); setEditing(false); }} disabled={!draft.trim()}>Save My Edit</Button>
             <Button size="sm" variant="ghost" onClick={() => setEditing(false)}>Cancel</Button>

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { loadReviewFor } from "@/lib/review/access";
+import { loadOwnReview } from "@/lib/review/access";
 import { chatInputs } from "@/lib/review/summary";
 import { numbered } from "@/lib/review/pipeline";
 import { toLines } from "@/lib/resume/lines";
@@ -16,7 +16,7 @@ const Body = z.object({ question: z.string().trim().min(1).max(1000) });
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const review = await loadReviewFor(id);
+    const review = await loadOwnReview(id);
     if (!review) return jsonError("We couldn't find that review.", 404);
     const b = Body.safeParse(await req.json());
     if (!b.success) return jsonError("Type a question first.");

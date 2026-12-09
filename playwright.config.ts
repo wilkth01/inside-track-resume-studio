@@ -19,7 +19,7 @@ export default defineConfig({
     { name: "screenshots", testMatch: /screenshots\.spec/, use: { channel: process.env.PW_CHANNEL || undefined } },
   ],
   webServer: {
-    command: `npx cross-env LLM_PROVIDER=mock MOCK_STREAM_DELAY_MS=5 DATABASE_URL=file:./e2e.db NEXT_DIST_DIR=.next-e2e next dev -p ${PORT}`,
+    command: `npx cross-env LLM_PROVIDER=mock ADMIN_PASSWORD=e2e-staff MOCK_STREAM_DELAY_MS=5 DATABASE_URL=file:./e2e.db NEXT_DIST_DIR=.next-e2e next dev -p ${PORT}`,
     port: PORT,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

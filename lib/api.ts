@@ -13,3 +13,9 @@ export function handleError(e: unknown) {
   const msg = e instanceof Error && e.message.length < 160 && !/prisma|sqlite|ECONN|undefined/i.test(e.message) ? e.message : "Something went wrong on our side. Try again in a moment.";
   return jsonError(msg, 500);
 }
+
+/** For admin actions whose own errors are written for staff: report them as 400s, everything else as handleError does. */
+export function actionError(e: unknown) {
+  if (e instanceof Error && e.constructor === Error && e.message.length < 300) return jsonError(e.message, 400);
+  return handleError(e);
+}
