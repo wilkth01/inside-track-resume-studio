@@ -45,7 +45,7 @@ export function mockPolish(input: { notes: string; current?: boolean; title?: st
   }
   if (bullets.length === 1) {
     const only = bullets[0].text;
-    bullets.push({ text: `${only}, resulting in [result: what changed because of your work]`, competencies: bullets[0].competencies });
+    bullets.push({ text: `${only}, resulting in [result]`, competencies: bullets[0].competencies });
   }
   const followUpQuestions: string[] = [];
   if (!hasNumber(input.notes)) followUpQuestions.push("About how many people, items or hours did this involve each week?");
