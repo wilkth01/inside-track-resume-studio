@@ -3,7 +3,7 @@
 Read this first after a context reset.
 
 ## Current milestone
-M8 Coach pathway
+M9 Inside Track pathway
 
 ## Done
 - **M1 Scaffold & foundations:** Next.js 16.5 (App Router, Turbopack), TypeScript strict, Tailwind 4 mapped onto brand tokens (`app/globals.css` `@theme inline`), Prisma 7 + SQLite via better-sqlite3 adapter, ESLint, Vitest, Playwright. Brand assets in `brand/` (source) and `public/brand/` (served). Global chrome (utility bar, header with official logo, poster footer band). `/styleguide`.
@@ -13,9 +13,10 @@ M8 Coach pathway
 - **M5 Review path:** `/review` (upload, paste, or saved resume, numbered preview, three review-type cards, Resume/CV toggle, field or posting picker, processing track) and `/review/[id]` (score band with change since last review, rubric panel with evidence lines, keyword panel with coverage, line-by-line pane with gutter markers, diff, Accept/Edit/Dismiss/Undo logged as `SuggestionAction` + `UsageEvent`, j/k navigation, streaming chat drawer, re-review, Open in Builder, Download Revised DOCX). E2E: `tests/e2e/review.spec.ts`.
 - **M6 Templates & export:** four templates in `components/templates/ResumeDocument.tsx` (Basic, Professional with Relevant/Additional split, Creative with 4 non-Widener accents and the two-column warning, Academic CV with running name + page number from page 2 via `@page` margin boxes). `ResumePreview` renders true letter size scaled to fit with page-break guides. DOCX via `lib/export/resumeDocx.ts` (Letter, Title + Heading 1 built-in styles, native bullet numbering, right tab for dates, CV header from page 2). Print uses `@page` letter; Creative prints full-bleed on a named page. `/build` entry (upload/paste pre-fill or start fresh, then pathway cards) and `/build/finish` (template thumbnails, accent picker, section reorder, Word/PDF download, Send to Review, Save). Drafts autosave through `useDraft` + `PATCH /api/resume/[id]`. E2E: `tests/e2e/build-finish.spec.ts`.
 - **M7 Form pathway:** `/build/form` inside the shared `BuildShell` (pathway switcher, save status, live preview panel on desktop and a toggle on mobile, Finish). Contact, target/summary, education, experience with kind selector and relevant flag, bullets with Check This Bullet (`/api/assist/bullet`: action verb, number, length, first person, weak phrases) and an optional rewrite that only rephrases, skills, optional CV sections. Drag reorder with @dnd-kit (pointer and keyboard). Validation shows a danger border plus a message. E2E: `tests/e2e/form.spec.ts`.
+- **M8 Coach pathway:** `/build/coach` with the 12-station mini rail, coach bubbles (navy rule) and student bubbles (light blue, square), quick replies, proposed-bullet approval cards (Add to Resume / Edit / Not Quite; only approved bullets enter the resume), skills tray with per-competency counts and a one-shot pulse, summary built only from stated short-term plans, hand-off to Finish. `CoachSession` stores messages and step, so the chat resumes on return. APIs: `/api/coach`, `/api/coach/proposal`. E2E: `tests/e2e/coach.spec.ts`.
 
 ## Next
-M8 coach pathway (`/build/coach`), then M9 Inside Track. `/api/assist/polish` (Help Me Phrase This) is already in place for M9.
+M9 Inside Track map pathway (`/build/inside-track`), the showpiece. `/api/assist/polish` (Help Me Phrase This) is already in place for M9.
 
 ## Decisions
 - `cacheComponents` is off. Pages read per-user SQLite data; dynamic-by-default is simpler for a local demo.

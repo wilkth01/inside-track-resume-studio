@@ -68,7 +68,14 @@ export function useDraft(initial: Draft, opts: { delay?: number; pathway?: Draft
     return () => window.removeEventListener("pagehide", onHide);
   }, [initial.id]);
 
-  return { draft, update, setData, flush, save };
+  /** Take server-side changes (coach turns) without re-saving them. */
+  const replaceLocal = useCallback((data: ResumeData) => {
+    const { data: _drop, ...rest } = pending.current;
+    pending.current = rest;
+    setDraft((d) => ({ ...d, data }));
+  }, []);
+
+  return { draft, update, setData, flush, save, replaceLocal };
 }
 
 export function SaveStatus({ state }: { state: SaveState }) {

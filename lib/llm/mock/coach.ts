@@ -46,9 +46,13 @@ function competencyFromText(t: string): Competency | null {
 function parseRole(t: string): { title: string; org: string } {
   const s = t.trim().replace(/\.$/, "");
   const at = s.match(/^(.*?)\s+(?:at|for|with|in)\s+(?:the\s+)?(.+)$/i);
-  if (at) return { title: cap(at[1].replace(/^(i was|i'm|i am)\s+(an?\s+)?/i, "")), org: at[2] };
+  if (at) return { title: cap(at[1].replace(/^(i was|i'm|i am)\s+(an?\s+)?/i, "")), org: titleCase(at[2]) };
   const parts = s.split(/\s*,\s*/);
   return { title: cap(parts[0]), org: parts[1] ?? "" };
+}
+const SMALL = new Set(["of", "and", "the", "for", "at", "in", "on", "a", "an", "to"]);
+function titleCase(s: string) {
+  return s.replace(/[A-Za-z][\w'-]*/g, (w, i: number) => (i > 0 && SMALL.has(w.toLowerCase()) ? w.toLowerCase() : w[0].toUpperCase() + w.slice(1)));
 }
 function cap(s: string) {
   return s ? s[0].toUpperCase() + s.slice(1) : s;

@@ -280,3 +280,9 @@
 @media print {
   .no-print { display: none !important; }
 }
+
+@layer components {
+  @keyframes tray-pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 229, 0, 0.9); } 100% { box-shadow: 0 0 0 10px rgba(255, 229, 0, 0); } }
+  .tray-pulse { animation: tray-pulse 700ms var(--ease-standard, ease-out) 1; }
+  @media (prefers-reduced-motion: reduce) { .tray-pulse { animation: none; } }
+}
