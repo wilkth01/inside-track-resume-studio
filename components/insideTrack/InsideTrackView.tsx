@@ -390,12 +390,12 @@ function MobileTrack({ statuses, summaries, current, open, onActivate, itemRefs,
                 data-style={s.style}
                 data-done={done}
                 aria-expanded={open === i}
-                aria-label={`${s.title}, station ${s.n} of 12, ${done ? `complete: ${summaries[i]}` : statuses[i] === "started" ? "in progress" : "not started"}`}
                 onClick={() => onActivate(i)}
               >
                 <span className="block text-[17px] font-semibold">{s.title}</span>
                 {s.subtitle && <span className="mt-0.5 block text-[13px] text-body">{s.subtitle}</span>}
                 {done && <span className="mt-2 inline-block rounded-[3px] bg-blue-50 px-2 py-0.5 text-[13px] font-semibold">{summaries[i]}</span>}
+                <span className="sr-only">, station {s.n} of 12, {done ? "complete" : statuses[i] === "started" ? "in progress" : "not started"}</span>
                 {done && (
                   <span aria-hidden="true" className="absolute -top-2.5 -right-2.5 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-navy">
                     <svg width="12" height="12" viewBox="-6 -6 12 12"><path d="M-4.5 0.5 L-1.5 3.5 L4.5 -3" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>

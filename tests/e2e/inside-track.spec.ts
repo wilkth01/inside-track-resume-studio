@@ -2,7 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { db } from "./helpers";
 
 const status = (page: Page) => page.locator("p[aria-live='polite']").filter({ hasText: /Station|Overview/ }).first();
-const station = (page: Page, name: string) => page.getByRole("button", { name: new RegExp(`^${name.replace(/[&()]/g, ".")}, station`) });
+const station = (page: Page, name: string) => page.getByRole("button", { name: new RegExp(`^${name.replace(/[&()]/g, ".")}\\b.*, station \\d+ of 12`) });
 
 async function startFresh(page: Page) {
   await page.goto("/build");
@@ -83,8 +83,8 @@ test("Inside Track: all 12 stations, phrasing help, skills tray, overview jumps,
 
   // Back in overview: completed boxes say so, and Finish appears in the footer band.
   await expect(status(page)).toContainText("Overview");
-  await expect(station(page, "Paid Jobs")).toHaveAccessibleName(/complete: 1 entry/);
-  await expect(station(page, "Name")).toHaveAccessibleName(/complete: Casey Trackwell/);
+  await expect(station(page, "Paid Jobs")).toHaveAccessibleName(/1 entry.*complete$/);
+  await expect(station(page, "Name")).toHaveAccessibleName(/Casey Trackwell.*complete$/);
   await expect(page.getByRole("button", { name: "Finish My Resume" })).toBeVisible();
 
   // Non-linear jump from overview, then Escape returns focus to the station.

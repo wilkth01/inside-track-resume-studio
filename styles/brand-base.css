@@ -72,7 +72,7 @@ img{max-width:100%}
 
 /* Focus ring: two-tone so it clears 3:1 on every surface — a 2px navy ring (focus-ring-inner,
    19:1 on white) inside a 3px WU Yellow ring (focus-ring, 15:1 on navy). Yellow alone is 1.28:1 on white. */
-a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:not([tabindex="-1"]):focus-visible{
   outline:3px solid var(--focus-ring);outline-offset:2px;box-shadow:0 0 0 2px var(--focus-ring-inner)!important}
 
 /* Utilities */

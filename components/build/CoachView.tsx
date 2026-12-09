@@ -148,8 +148,10 @@ export function CoachView({ initial, initialMessages, initialStep }: { initial: 
     <BuildShell draft={draft} save={save} flush={flush} pathway="COACH" title="Coach Me Through It">
       <div className="flex flex-col gap-3">
         <CoachRail step={step} />
+        {/* Above the chat, not sticky: a sticky tray covered the answer box on 900px-tall screens. */}
+        <SkillsTray data={draft.data} pulse={pulse} />
         <section aria-label="Conversation with your coach" className="flex flex-col bg-white shadow-sm">
-          <div ref={listRef} className="h-[min(46vh,520px)] overflow-y-auto px-4 py-5 md:px-6" aria-live="polite" aria-busy={busy === "send"}>
+          <div ref={listRef} className="h-[clamp(220px,calc(100dvh-560px),460px)] overflow-y-auto px-4 py-5 md:px-6" aria-live="polite" aria-busy={busy === "send"}>
             <ol className="m-0 flex list-none flex-col gap-4 p-0">
               {messages.map((m, mi) => (
                 <li key={mi} className={cn("fade-in", m.role === "user" ? "ml-auto max-w-[80%]" : "max-w-[92%]")}>
@@ -195,8 +197,6 @@ export function CoachView({ initial, initialMessages, initialStep }: { initial: 
             </form>
           </div>
         </section>
-
-        <SkillsTray data={draft.data} pulse={pulse} className="sticky bottom-0 z-20" />
       </div>
     </BuildShell>
   );

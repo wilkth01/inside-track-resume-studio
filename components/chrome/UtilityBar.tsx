@@ -2,7 +2,7 @@ import { OFFICE_NAME, OFFICE_PHONE, COUNSELOR_BOOKING_URL } from "@/lib/config";
 
 export function UtilityBar() {
   return (
-    <div className="bg-navy text-inverse-muted no-print" style={{ height: "var(--utility-bar-height)" }}>
+    <aside aria-label="Contact Career Design and Development" className="bg-navy text-inverse-muted no-print" style={{ height: "var(--utility-bar-height)" }}>
       <div className="container-page flex h-full items-center justify-between gap-4 text-xs">
         <span className="font-semibold text-white truncate">{OFFICE_NAME}</span>
         <span className="flex items-center gap-4 whitespace-nowrap">
@@ -12,6 +12,6 @@ export function UtilityBar() {
           </a>
         </span>
       </div>
-    </div>
+    </aside>
   );
 }

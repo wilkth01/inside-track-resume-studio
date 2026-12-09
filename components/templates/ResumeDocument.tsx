@@ -64,7 +64,7 @@ function EducationEntry({ e }: { e: Education }) {
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section aria-label={title} data-section={id}>
+    <section data-section={id}>
       <h2>{title}</h2>
       {children}
     </section>
@@ -147,24 +147,24 @@ function Creative({ data, order }: Omit<Props, "template">) {
   const c = data.contact;
   return (
     <article className="resume-doc tpl-creative" style={style}>
-      <aside className="rd-side" aria-label="Contact and skills">
-        <section aria-label="Contact">
+      <div className="rd-side">
+        <section>
           <h2>Contact</h2>
           {[c.email, c.phone, c.location].filter(Boolean).map((x) => <p key={x}>{x}</p>)}
         </section>
         {(c.linkedin || c.website) && (
-          <section aria-label="Links">
+          <section>
             <h2>Links</h2>
             {[c.linkedin, c.website].filter(Boolean).map((x) => <p key={x}>{x}</p>)}
           </section>
         )}
         {skillLines(data).map((l) => (
-          <section key={l.label} aria-label={l.label}>
+          <section key={l.label}>
             <h2>{l.label === "Other" ? "Skills" : l.label}</h2>
             <ul>{l.items.map((i) => <li key={i}>{i}</li>)}</ul>
           </section>
         ))}
-      </aside>
+      </div>
       <div className="rd-main">
         <header>
           <h1 className="rd-name">{c.name || "Your Name"}</h1>

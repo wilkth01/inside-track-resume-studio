@@ -136,7 +136,7 @@ export function DashboardCharts({ d, qs }: { d: DashboardData; qs: string }) {
             <XAxis dataKey="week" {...axis} />
             <YAxis {...axis} domain={[0, 100]} width={36} />
             <Tooltip {...tooltip} />
-            {d.versionMarkers.map((m) => <ReferenceLine key={m.label} x={m.week} stroke={C.text} strokeDasharray="4 3" label={{ value: m.label, position: "top", fill: C.text, fontSize: 12 }} />)}
+            {d.versionMarkers.map((m) => <ReferenceLine key={m.label} x={m.week} stroke={C.text} strokeDasharray="4 3" label={{ value: m.label, position: "insideTopRight", fill: C.text, fontSize: 12 }} />)}
             <Line dataKey="average" name="Average score" stroke={C.primary} strokeWidth={2} connectNulls dot={{ r: 4, fill: C.primary, stroke: "#fff", strokeWidth: 2 }} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>

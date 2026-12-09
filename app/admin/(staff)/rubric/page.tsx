@@ -36,7 +36,7 @@ export default async function RubricPage({ searchParams }: { searchParams: Promi
                   <tbody>
                     {list.map((r) => (
                       <tr key={r.id} className="border-b border-line-subtle align-top">
-                        <td className="px-3 py-2"><Link href={`/admin/rubric/${r.id}`}>{r.name} v{r.version}</Link></td>
+                        <td className="px-3 py-2 whitespace-nowrap"><Link href={`/admin/rubric/${r.id}`}>{r.name} v{r.version}</Link></td>
                         <td className="px-3 py-2"><span className={cn("tag", STATUS[r.status])}>{r.status.charAt(0) + r.status.slice(1).toLowerCase()}</span></td>
                         <td className="px-3 py-2 whitespace-nowrap">{fmt(r.publishedAt)}</td>
                         <td className="px-3 py-2">{r._count.criteria}</td>

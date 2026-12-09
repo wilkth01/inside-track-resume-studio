@@ -207,7 +207,7 @@ export function ReviewResults({ review, initialStatus, initialChat, readOnly = f
           {readOnly ? (
             <p className="m-0 self-start border-l-4 border-navy bg-white px-4 py-3 text-sm lg:w-[240px]"><strong className="text-heading">Staff view.</strong> This review is read-only. Only the student can act on suggestions or re-review.</p>
           ) : (
-          <div className="flex flex-col gap-3 sm:flex-row lg:w-[240px] lg:flex-col">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center lg:w-[240px] lg:flex-col lg:items-stretch">
             <Button variant="primary" loading={busy === "rereview"} onClick={async () => { const j = await post("rereview", "rereview"); if (j) router.push(`/review/${j.id}`); }}>
               <RefreshCw size={18} aria-hidden="true" /> Re-Review My Edits
             </Button>
@@ -220,7 +220,7 @@ export function ReviewResults({ review, initialStatus, initialChat, readOnly = f
             <a className="btn btn-ghost" href={`/api/review/${review.id}/docx`} download>
               <Download size={18} aria-hidden="true" /> Download Revised DOCX
             </a>
-            {!edited && <p className="m-0 text-xs text-secondary">Accept or edit a few suggestions, then re-review to see your score change.</p>}
+            {!edited && <p className="m-0 text-xs text-secondary sm:basis-full">Accept or edit a few suggestions, then re-review to see your score change.</p>}
           </div>
           )}
         </div>
@@ -273,12 +273,12 @@ export function ReviewResults({ review, initialStatus, initialChat, readOnly = f
                         type="button"
                         onClick={() => select(l.id)}
                         aria-pressed={isSel}
-                        aria-label={`Line ${l.n}, ${st === "ACCEPTED" || st === "EDITED" ? "revised" : st === "DISMISSED" ? "dismissed" : SEVERITY_LABEL[f.severity]}: ${text}`}
                         className={cn(
                           "flex w-full cursor-pointer gap-3 border-0 border-l-4 border-solid px-2 py-1 text-left text-[15px] text-body transition-colors",
                           isSel ? "border-navy bg-blue-50" : isHi ? "border-wu-yellow bg-yellow-100" : "border-transparent bg-white hover:bg-neutral-50",
                         )}
                       >
+                        <span className="sr-only">Line {l.n}, {st === "ACCEPTED" || st === "EDITED" ? "revised" : st === "DISMISSED" ? "dismissed" : SEVERITY_LABEL[f.severity]}: </span>
                         {body}
                       </button>
                     ) : (

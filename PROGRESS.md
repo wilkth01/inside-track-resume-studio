@@ -3,7 +3,7 @@
 Read this first after a context reset.
 
 ## Current milestone
-M12 Polish
+M13 README and final summary
 
 ## Done
 - **M1 Scaffold & foundations:** Next.js 16.5 (App Router, Turbopack), TypeScript strict, Tailwind 4 mapped onto brand tokens (`app/globals.css` `@theme inline`), Prisma 7 + SQLite via better-sqlite3 adapter, ESLint, Vitest, Playwright. Brand assets in `brand/` (source) and `public/brand/` (served). Global chrome (utility bar, header with official logo, poster footer band). `/styleguide`.
@@ -21,8 +21,10 @@ M12 Polish
 
 - **M11 Admin:** `/admin/login` (ADMIN_PASSWORD from `.env.local`, compared in constant time; signed cookie). Every staff page and `/api/admin/*` route is guarded. **Dashboard:** date range, six KPI tiles, weekly active students, reviews vs builds, pathway and review-type mix, Where Students Struggle (criterion averages, lowest first; the seed makes Results & Quantification lowest), score trend with rubric-version markers, most-missed keywords, Inside Track station funnel, template use. Every chart has Show Table and a CSV download (formula-safe CSV); the full event log downloads too. **Users:** search, class-year and major filters, sortable columns, CSV; a student page with reviews, resumes and an activity timeline; staff open reviews read-only (no actions, chat or re-review). **Rubric:** one draft per document type cloned from the published version; sortable criteria with live weight total, four level descriptors, keys; Calibrate scores the counselor-scored samples with the draft and shows exact and within-one agreement plus the biggest gaps; Publish needs a change note, archives the old version, and the next review uses the new one; calibration samples are editable. **Keywords:** lists by category with term counts and updated dates; per-list term CRUD (synonyms, weight, suggested alternative for weak phrases), duplicate checks across terms and synonyms, CSV export and import (merge or replace). Suggestion queue: Refresh Suggestions collects short specific terms from postings analyzed since the last run that appear in no list, runs `suggestKeywords`, guesses the target industry list from the posting's overlap with existing lists, and shows frequency and source postings; staff approve into a chosen list or dismiss. **Postings:** add a sample (analyzed once, then offered to students), toggle sample status, delete (reviews keep their results), view the analysis. **Settings:** provider, models, key present/missing (never shown); calls, failures, tokens, latency and estimated cost by task, provider and model; Reset Demo Data (type RESET; always seeds with the mock LLM via `withMockLlm`, so it is offline and free even when a real provider is configured); Delete Student Data Older Than N Days with a preview of counts first. E2E: `tests/e2e/admin.spec.ts` (7 tests).
 
+- **M12 Polish:** every route (23, including admin and a branded 404) audited at 1440, 768 and 390 with a Playwright script that records console errors and warnings and runs axe-core (WCAG 2.1 A/AA plus best practices). Fixed: label-in-name mismatches (review line buttons, Inside Track stations on map and mobile, My Resumes buttons), resume-template sections that created duplicate landmarks inside the builder preview, utility bar outside any landmark, a keyboard-unreachable scrolling table in Settings, the focus ring that showed on programmatically focused step headings, the coach skills tray covering the answer box on 900px-tall screens (now above the chat, and the chat height follows the viewport), cramped review actions at tablet width, the rubric-version chart label, a server crash on Rubric caused by passing a callback prop from a server page, and Next's unbranded 404. Final state: axe reports no violations on any route at 1440 or 390; the only console message is the 404 page's own 404 status. Lighthouse (13.7, headless Chrome, dev server): accessibility 100 and best practices 100 on landing, review results, Inside Track and admin dashboard. Screenshots: `screenshots/final/` (69 files).
+
 ## Next
-M12 polish: two passes over every route, screenshots at 1440/768/390, keyboard and reduced-motion checks, console errors, Lighthouse attempt.
+M13: README and final summary.
 
 ## Decisions
 - `cacheComponents` is off. Pages read per-user SQLite data; dynamic-by-default is simpler for a local demo.
@@ -32,6 +34,8 @@ M12 polish: two passes over every route, screenshots at 1440/768/390, keyboard a
 - E2E runs a second dev server on port 3100 with its own build folder (`.next-e2e`) and database (`e2e.db`), recreated by `tests/e2e/global-setup.ts` using `prisma migrate deploy` + seed.
 
 ## Known issues / limitations
+- **Lighthouse ran against the dev server**, not a production build, in headless Chrome on Linux. Performance was not scored (dev builds are not representative). Accessibility and best-practice scores don't depend on that, but Tom should re-run Lighthouse in Edge or Chrome on Windows against `npm run build && npm start`.
+- axe and Lighthouse catch roughly a third of real accessibility problems. No screen-reader pass (NVDA, JAWS, VoiceOver) has been done; a production version needs a manual audit.
 - **Staff sign-in is one shared password**, not individual accounts. Production needs Widener SSO and per-person roles. Nothing records which staff member changed a rubric or keyword list.
 - **Seeded usage history:** the Settings usage table includes 40 rows labelled "Seeded Example" (provider `seeded-example`) so the cost columns show realistic numbers in a demo with no real provider. They are flagged in the table and excluded from "This server" totals.
 - **Suggestion quality in mock mode:** the mock posting analyzer only knows terms already in the lists, so suggestions come from short required/preferred skills instead, and some are noise (for example "Poster", "Prior co-op"). With a real provider, `analyzePosting` returns proper keywords. Staff still approve every term.

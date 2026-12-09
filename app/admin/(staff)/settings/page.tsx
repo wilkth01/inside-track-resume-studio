@@ -61,7 +61,7 @@ export default async function SettingsPage() {
             {tSeed.calls > 0 && <> Rows marked Seeded Example are illustrative history added by the demo seed ({num(tSeed.calls)} calls, {money(tSeed.cost)}) so the table shows what real-provider costs look like; they are not real spend.</>}
             {" "}Estimates use per-million-token prices in lib/llm/pricing.ts.
           </p>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Usage table (scrolls sideways on small screens)">
             <table className="w-full min-w-[860px] border-collapse text-left text-[15px]">
               <caption className="sr-only">LLM calls by provider, model and task</caption>
               <thead>

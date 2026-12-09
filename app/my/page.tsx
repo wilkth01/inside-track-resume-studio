@@ -68,7 +68,7 @@ export default async function MyPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <ButtonLink size="sm" href={`${p.href}?id=${r.id}`} aria-label={`Keep editing ${r.title}`}>Keep Editing</ButtonLink>
                       <ButtonLink size="sm" variant="secondary" href={`/build/finish?id=${r.id}`} aria-label={`Download ${r.title}`}>Download</ButtonLink>
-                      <ButtonLink size="sm" variant="secondary" href={`/review?resume=${r.id}`} aria-label={`Review ${r.title}`}>Review It</ButtonLink>
+                      <ButtonLink size="sm" variant="secondary" href={`/review?resume=${r.id}`} aria-label={`Review It: ${r.title}`}>Review It</ButtonLink>
                       <DeleteResume id={r.id} title={r.title} />
                     </div>
                   </li>

@@ -119,7 +119,8 @@ export const TrackMap = forwardRef<SVGSVGElement, TrackMapProps>(function TrackM
 
       {STATIONS.map((s, i) => {
         const done = statuses[i] === "done";
-        const label = `${s.title}, station ${s.n} of 12, ${done ? `complete: ${summaries[i]}` : statuses[i] === "started" ? "in progress" : "not started"}`;
+        // The name comes from the visible box text plus a screen-reader-only status, so voice-control users can say what they see.
+        const status = done ? "complete" : statuses[i] === "started" ? "in progress" : "not started";
         const pad = s.style === "circle" ? 34 : 14;
         return (
           <g
@@ -127,7 +128,6 @@ export const TrackMap = forwardRef<SVGSVGElement, TrackMapProps>(function TrackM
             ref={(el) => { stationRefs.current[i] = el; }}
             role="button"
             tabIndex={0}
-            aria-label={label}
             aria-expanded={open === i}
             data-station={s.id}
             className="it-station"
@@ -139,11 +139,12 @@ export const TrackMap = forwardRef<SVGSVGElement, TrackMapProps>(function TrackM
               ? <circle cx={s.x + s.w / 2} cy={s.y + s.h / 2} r={s.w / 2 + 7} className="it-ring" />
               : <rect x={s.x - 7} y={s.y - 7} width={s.w + 14} height={s.h + 14} rx={14} className="it-ring" />}
             <Shape s={s} done={done} />
-            <foreignObject x={s.x + pad} y={s.y + (s.style === "circle" ? 30 : 8)} width={s.w - pad * 2} height={s.h - (s.style === "circle" ? 50 : 14)} aria-hidden="true">
+            <foreignObject x={s.x + pad} y={s.y + (s.style === "circle" ? 30 : 8)} width={s.w - pad * 2} height={s.h - (s.style === "circle" ? 50 : 14)}>
               <div className="it-label">
                 <div className="it-label-title">{s.title}</div>
                 {s.subtitle && <div className="it-label-sub">{s.subtitle}</div>}
                 {done && summaries[i] && <div className="it-label-sum">{summaries[i]}</div>}
+                <span className="sr-only">, station {s.n} of 12, {status}</span>
               </div>
             </foreignObject>
             {done && (
