@@ -11,7 +11,7 @@
     "test": "vitest run",
     "test:e2e": "cross-env LLM_PROVIDER=mock playwright test",
     "db:reset": "prisma migrate reset --force",
-    "db:seed": "tsx prisma/seed.ts",
+    "db:seed": "tsx --conditions=react-server prisma/seed.ts",
     "screenshots": "cross-env LLM_PROVIDER=mock SCREENSHOTS=1 playwright test --project=screenshots",
     "postinstall": "prisma generate"
   },
