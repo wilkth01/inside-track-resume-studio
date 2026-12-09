@@ -1,0 +1,76 @@
+/* Student resume templates. No Widener logo or brand colors: these are the student's own documents.
+   Sizes are in pt so the screen preview matches print and DOCX. */
+.resume-doc { color: #111; background: #fff; font-size: 10.5pt; line-height: 1.32; text-align: left; overflow-wrap: anywhere; }
+.resume-doc * { box-sizing: border-box; }
+.resume-doc h1, .resume-doc h2, .resume-doc h3, .resume-doc p, .resume-doc ul { margin: 0; padding: 0; color: inherit; font-family: inherit; font-size: inherit; font-weight: inherit; letter-spacing: normal; text-transform: none; line-height: inherit; }
+.resume-doc ul { padding-left: 1.15em; margin-top: 2pt; list-style: disc outside; }
+.resume-doc li { display: list-item; }
+.resume-doc li { margin: 0 0 1.5pt; padding-left: 1pt; }
+.resume-doc .rd-row { display: flex; justify-content: space-between; gap: 12pt; align-items: baseline; }
+.resume-doc .rd-date { white-space: nowrap; flex-shrink: 0; }
+.resume-doc .rd-entry { margin-top: 6pt; break-inside: avoid; }
+.resume-doc .rd-entry:first-child { margin-top: 3pt; }
+.resume-doc section { margin-top: 10pt; }
+.resume-doc .rd-empty { color: #777; font-style: italic; }
+
+/* Basic */
+.tpl-basic { font-family: Carlito, Calibri, Arial, sans-serif; font-size: 11pt; }
+.tpl-basic .rd-name { font-size: 22pt; font-weight: 700; text-align: center; line-height: 1.1; }
+.tpl-basic .rd-contact { text-align: center; margin-top: 3pt; font-size: 10pt; }
+.tpl-basic h2 { font-size: 11.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid #111; padding-bottom: 1pt; margin-bottom: 2pt; }
+.tpl-basic .rd-title { font-weight: 700; }
+
+/* Professional */
+.tpl-professional { font-family: "Source Sans 3", Calibri, Arial, sans-serif; font-size: 10.5pt; }
+.tpl-professional .rd-name { font-family: "EB Garamond", Garamond, Georgia, serif; font-size: 26pt; font-weight: 500; line-height: 1.05; letter-spacing: 0.01em; }
+.tpl-professional .rd-contact { margin-top: 4pt; font-size: 9.5pt; color: #333; }
+.tpl-professional .rd-target { font-family: "EB Garamond", Garamond, Georgia, serif; font-size: 12pt; font-style: italic; color: #333; margin-top: 1pt; }
+.tpl-professional header { border-bottom: 1.5px solid #111; padding-bottom: 8pt; }
+.tpl-professional h2 { font-family: "EB Garamond", Garamond, Georgia, serif; font-size: 12.5pt; font-weight: 600; font-variant: small-caps; letter-spacing: 0.06em; border-bottom: 0.75px solid #999; padding-bottom: 1pt; margin-bottom: 2pt; }
+.tpl-professional .rd-title { font-weight: 700; }
+.tpl-professional .rd-org { font-style: italic; }
+.tpl-professional .rd-skillrow { display: grid; grid-template-columns: 1.1in 1fr; gap: 6pt; margin-top: 2pt; }
+.tpl-professional .rd-skillrow b { font-weight: 600; }
+
+/* Creative */
+.tpl-creative { font-family: "Work Sans", Arial, sans-serif; font-size: 9.8pt; display: grid; grid-template-columns: 2.15in 1fr; min-height: 100%; }
+.tpl-creative .rd-side { background: var(--accent-tint); padding: 0.55in 0.22in 0.5in 0.5in; border-right: 3pt solid var(--accent); }
+.tpl-creative .rd-main { padding: 0.55in 0.55in 0.5in 0.3in; }
+.tpl-creative .rd-name { font-family: Fraunces, Georgia, serif; font-size: 25pt; font-weight: 700; line-height: 1.02; color: var(--accent); }
+.tpl-creative .rd-target { margin-top: 4pt; font-size: 10.5pt; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #333; }
+.tpl-creative h2 { font-family: Fraunces, Georgia, serif; font-size: 12.5pt; font-weight: 700; color: var(--accent); margin-bottom: 3pt; }
+.tpl-creative .rd-side h2 { font-size: 11pt; }
+.tpl-creative .rd-side section:first-child { margin-top: 0; }
+.tpl-creative .rd-side p { margin-top: 2pt; }
+.tpl-creative .rd-side { font-size: 9pt; overflow-wrap: break-word; }
+.tpl-creative .rd-title { font-weight: 600; }
+.tpl-creative .rd-date { color: #444; font-size: 9pt; }
+.tpl-creative .rd-side ul { list-style: none; padding-left: 0; }
+.tpl-creative .rd-side li { display: block; }
+
+/* Academic CV */
+.tpl-academic { font-family: "Source Serif 4", Georgia, serif; font-size: 10.5pt; line-height: 1.38; }
+.tpl-academic .rd-name { font-size: 20pt; font-weight: 600; text-align: center; }
+.tpl-academic .rd-contact { text-align: center; margin-top: 3pt; font-size: 9.5pt; }
+.tpl-academic h2 { font-size: 11.5pt; font-weight: 700; font-variant: small-caps; letter-spacing: 0.05em; border-bottom: 0.75px solid #444; margin-bottom: 3pt; }
+.tpl-academic .rd-cite { padding-left: 0.3in; text-indent: -0.3in; margin-top: 3pt; }
+.tpl-academic .rd-title { font-weight: 600; }
+.tpl-academic .rd-running { display: none; }
+
+/* Page frame used by preview and print */
+.resume-page { width: 8.5in; min-height: 11in; background: #fff; position: relative; }
+.resume-page > .resume-doc:not(.tpl-creative) { padding: 0.55in 0.65in; min-height: 11in; }
+.resume-page > .tpl-creative { min-height: 11in; }
+
+@media print {
+  @page { size: letter; margin: 0.55in 0.65in; }
+  @page creative { size: letter; margin: 0; }
+  .resume-page { width: auto; min-height: 0; box-shadow: none !important; transform: none !important; }
+  .resume-page > .resume-doc:not(.tpl-creative) { padding: 0; min-height: 0; }
+  .resume-page > .tpl-creative { page: creative; min-height: 10.9in; }
+  .tpl-academic { page: cv; }
+  .resume-frame { height: auto !important; }
+  .resume-frame > .resume-page { position: static !important; }
+  .resume-doc h2 { break-after: avoid; }
+  .resume-doc { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

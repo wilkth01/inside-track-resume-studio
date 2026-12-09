@@ -97,6 +97,8 @@ export const ExperienceSchema = z.object({
   location: z.string().optional(),
   start: z.string().optional(),
   end: z.string().optional(),
+  /** Professional template: true puts it under "Relevant Experience"; unset uses the kind. */
+  relevant: z.boolean().optional(),
   bullets: z.array(BulletSchema).default([]),
 });
 export type Experience = z.infer<typeof ExperienceSchema>;
@@ -145,6 +147,7 @@ export const ResumeDataSchema = z.object({
   meta: z.object({
     insideTrack: z.record(z.string(), StationStateSchema).default({}),
     longTermPlans: z.string().optional(),
+    accent: z.enum(["teal", "burgundy", "slate", "forest"]).optional(),
   }),
 });
 export type ResumeData = z.infer<typeof ResumeDataSchema>;

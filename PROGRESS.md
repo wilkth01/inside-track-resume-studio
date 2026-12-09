@@ -3,7 +3,7 @@
 Read this first after a context reset.
 
 ## Current milestone
-M6 Resume model, templates & export
+M7 Form pathway
 
 ## Done
 - **M1 Scaffold & foundations:** Next.js 16.5 (App Router, Turbopack), TypeScript strict, Tailwind 4 mapped onto brand tokens (`app/globals.css` `@theme inline`), Prisma 7 + SQLite via better-sqlite3 adapter, ESLint, Vitest, Playwright. Brand assets in `brand/` (source) and `public/brand/` (served). Global chrome (utility bar, header with official logo, poster footer band). `/styleguide`.
@@ -11,9 +11,10 @@ M6 Resume model, templates & export
 - **M3 LLM layer:** `lib/llm/` adapter with mock, Anthropic and OpenAI backends, Zod validation with one retry, PII redaction for real providers, `LlmCall` logging with cost estimates.
 - **M4 Parsing & checks:** PDF (unpdf, lines rebuilt from text positions), DOCX (mammoth, list items become bullets), TXT extraction with a 5 MB cap and friendly errors; line numbering; all BUILD_PLAN §6.2 checks; keyword matcher with stemming and synonyms.
 - **M5 Review path:** `/review` (upload, paste, or saved resume, numbered preview, three review-type cards, Resume/CV toggle, field or posting picker, processing track) and `/review/[id]` (score band with change since last review, rubric panel with evidence lines, keyword panel with coverage, line-by-line pane with gutter markers, diff, Accept/Edit/Dismiss/Undo logged as `SuggestionAction` + `UsageEvent`, j/k navigation, streaming chat drawer, re-review, Open in Builder, Download Revised DOCX). E2E: `tests/e2e/review.spec.ts`.
+- **M6 Templates & export:** four templates in `components/templates/ResumeDocument.tsx` (Basic, Professional with Relevant/Additional split, Creative with 4 non-Widener accents and the two-column warning, Academic CV with running name + page number from page 2 via `@page` margin boxes). `ResumePreview` renders true letter size scaled to fit with page-break guides. DOCX via `lib/export/resumeDocx.ts` (Letter, Title + Heading 1 built-in styles, native bullet numbering, right tab for dates, CV header from page 2). Print uses `@page` letter; Creative prints full-bleed on a named page. `/build` entry (upload/paste pre-fill or start fresh, then pathway cards) and `/build/finish` (template thumbnails, accent picker, section reorder, Word/PDF download, Send to Review, Save). Drafts autosave through `useDraft` + `PATCH /api/resume/[id]`. E2E: `tests/e2e/build-finish.spec.ts`.
 
 ## Next
-M6 templates and `/build/finish`, then M7 form pathway. `/build?resume=<id>` is where Open in Builder lands; it does not exist until M6/M7.
+M7 form pathway, then M8 coach, M9 Inside Track.
 
 ## Decisions
 - `cacheComponents` is off. Pages read per-user SQLite data; dynamic-by-default is simpler for a local demo.
@@ -25,4 +26,7 @@ M6 templates and `/build/finish`, then M7 form pathway. `/build?resume=<id>` is 
 ## Known issues / limitations
 - Development happens on Linux. npm scripts use `cross-env` and avoid shell-specific syntax, but nothing has been run on Windows.
 - `prisma migrate reset` refuses to run when it detects an AI agent unless given explicit consent; `npm run db:reset` works normally when Tom runs it himself.
+- The Creative template's Word download is single column on purpose (ATS-safe); only the screen/PDF version has the sidebar.
+- DOCX files were checked by converting with LibreOffice and inspecting styles with python-docx. They have not been opened in Microsoft Word.
+- The on-screen page-break guides are approximate; the print dialog decides real page breaks.
 - Scanned (image-only) PDFs aren't OCR'd; the student is asked to paste text instead.

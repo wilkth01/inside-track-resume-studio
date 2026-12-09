@@ -23,7 +23,7 @@ export async function plainTextToDocx(text: string): Promise<Buffer> {
       ],
     },
     numbering: { config: [{ reference: "bullets", levels: [{ level: 0, format: LevelFormat.BULLET, text: "•", alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 360, hanging: 260 } } } }] }] },
-    sections: [{ properties: { page: { margin: { top: 1008, bottom: 1008, left: 1080, right: 1080 } } }, children }],
+    sections: [{ properties: { page: { size: { width: 12240, height: 15840 }, margin: { top: 1008, bottom: 1008, left: 1080, right: 1080 } } }, children }],
   });
   return Packer.toBuffer(doc);
 }
