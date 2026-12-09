@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Cache Components is off: every page here reads per-user data from SQLite, and the
+  // previous (dynamic-by-default) model is simpler for a local demo.
+  cacheComponents: false,
+  serverExternalPackages: ["better-sqlite3", "@prisma/adapter-better-sqlite3", "unpdf", "mammoth"],
   turbopack: {
     rules: {
       "*.css": {

@@ -1,0 +1,216 @@
+/* Widener University Design System — generated from tokens.json */
+:root, [data-theme="light"] {
+  --wu-blue: #0072bc;
+  --wu-yellow: #ffe500;
+  --wu-dark-blue: #00053e;
+  --wu-light-blue: #7bafde;
+  --blue-50: #edf5fc;
+  --blue-100: #d6e9f8;
+  --blue-200: #afd2f0;
+  --blue-300: var(--wu-light-blue);
+  --blue-400: #3b92ce;
+  --blue-500: var(--wu-blue);
+  --blue-600: #005b99;
+  --blue-700: #004372;
+  --blue-800: #00284a;
+  --blue-900: var(--wu-dark-blue);
+  --yellow-100: #fffbcc;
+  --yellow-200: #fff485;
+  --yellow-300: #ffec3d;
+  --yellow-400: var(--wu-yellow);
+  --yellow-500: #e5ce00;
+  --yellow-600: #a89700;
+  --neutral-0: #ffffff;
+  --neutral-25: #fafbfc;
+  --neutral-50: #f4f6f8;
+  --neutral-100: #e8ebef;
+  --neutral-200: #d5dae1;
+  --neutral-300: #b4bcc7;
+  --neutral-400: #8b95a3;
+  --neutral-500: #6a7482;
+  --neutral-600: #4e5762;
+  --neutral-700: #373e47;
+  --neutral-800: #22272e;
+  --neutral-900: #12161b;
+  --success-500: #2e7d4f;
+  --success-100: #e3f2e8;
+  --warning-500: #b8770b;
+  --warning-100: #fcf1dc;
+  --danger-500: #b3261e;
+  --danger-100: #fbe7e5;
+  --info-500: var(--blue-500);
+  --info-100: var(--blue-100);
+  --text-heading: var(--blue-900);
+  --text-body: var(--neutral-700);
+  --text-muted: var(--neutral-500);
+  --text-subtle: var(--neutral-400);
+  --text-link: var(--blue-600);
+  --text-link-hover: var(--blue-900);
+  --text-on-blue: var(--neutral-0);
+  --text-on-yellow: var(--blue-900);
+  --text-inverse: var(--neutral-0);
+  --text-eyebrow: var(--blue-500);
+  --surface-page: var(--neutral-0);
+  --surface-sunken: var(--neutral-50);
+  --surface-card: var(--neutral-0);
+  --surface-card-alt: var(--blue-50);
+  --surface-inverse: var(--blue-900);
+  --surface-brand: var(--blue-500);
+  --surface-brand-deep: var(--blue-900);
+  --surface-accent: var(--yellow-400);
+  --surface-overlay: rgba(0,5,62,.62);
+  --border-subtle: var(--neutral-100);
+  --border-default: var(--neutral-200);
+  --border-strong: var(--neutral-300);
+  --border-brand: var(--blue-500);
+  --border-on-inverse: rgba(255,255,255,.22);
+  --focus-ring: var(--yellow-400);
+  --action-primary-bg: var(--blue-500);
+  --action-primary-bg-hover: var(--blue-700);
+  --action-primary-bg-active: var(--blue-800);
+  --action-primary-fg: var(--neutral-0);
+  --action-accent-bg: var(--yellow-400);
+  --action-accent-bg-hover: var(--yellow-500);
+  --action-accent-fg: var(--blue-900);
+  --action-disabled-bg: var(--neutral-100);
+  --action-disabled-fg: var(--neutral-400);
+  --scrim-flat: rgba(0,5,62,.45);
+  --text-brand: var(--wu-blue);
+  --text-secondary: var(--neutral-600);
+  --text-accent: var(--wu-yellow);
+  --text-eyebrow-inverse: var(--wu-light-blue);
+  --text-inverse-muted: rgba(255,255,255,.8);
+  --text-inverse-subtle: rgba(255,255,255,.66);
+  --text-nav-active: var(--blue-700);
+  --border-accent: var(--wu-yellow);
+  --border-brand-subtle: var(--blue-200);
+  --border-input: var(--neutral-500);
+  --border-on-inverse-strong: rgba(255,255,255,.7);
+  --focus-ring-inner: var(--wu-dark-blue);
+  --action-secondary-fg: var(--blue-600);
+  --action-secondary-border: var(--blue-500);
+  --action-ghost-bg-hover: var(--blue-50);
+  --success-700: #256b43;
+  --warning-700: #8a5a00;
+  --shadow-none: none;
+  --shadow-xs: 0 1px 2px rgba(0,5,62,.06);
+  --shadow-sm: 0 1px 3px rgba(0,5,62,.08),0 1px 2px rgba(0,5,62,.04);
+  --shadow-md: 0 4px 12px rgba(0,5,62,.10);
+  --shadow-lg: 0 12px 32px rgba(0,5,62,.14);
+  --shadow-xl: 0 24px 56px rgba(0,5,62,.18);
+  --shadow-focus: 0 0 0 2px #00053e,0 0 0 5px #ffe500;
+  --shadow-text-on-photo: 0 2px 24px rgba(0,5,62,.45);
+}
+:root {
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-32: 128px;
+  --section-pad-y: 80px;
+  --section-pad-y-lg: 128px;
+  --section-gap: 48px;
+  --container-max: 1280px;
+  --container-narrow: 760px;
+  --container-wide: 1560px;
+  --gutter: 24px;
+  --gutter-lg: 40px;
+  --header-height: 88px;
+  --utility-bar-height: 40px;
+  --radius-none: 0px;
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-pill: 999px;
+  --radius-card: 0px;
+  --radius-button: 2px;
+  --radius-input: 2px;
+  --grid-columns: 12;
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --border-width-hairline: 1px;
+  --border-width-thick: 2px;
+  --border-width-rule: 4px;
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 100;
+  --z-header: 200;
+  --z-overlay: 900;
+  --z-modal: 1000;
+  --text-2xs: 11px;
+  --text-xs: 13px;
+  --text-sm: 15px;
+  --text-base: 17px;
+  --text-md: 19px;
+  --text-lg: 22px;
+  --text-xl: 27px;
+  --text-2xl: 34px;
+  --text-3xl: 42px;
+  --text-4xl: 53px;
+  --text-5xl: 66px;
+  --text-6xl: 82px;
+  --weight-light: 300;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-extrabold: 800;
+  --weight-black: 900;
+  --leading-tight: 1.02;
+  --leading-snug: 1.14;
+  --leading-heading: 1.1;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.65;
+  --tracking-display: -0.01em;
+  --tracking-normal: 0em;
+  --tracking-wide: 0.04em;
+  --tracking-eyebrow: 0.09em;
+  --tracking-label: 0.13em;
+  --font-headline: "Barlow","Helvetica Neue",Arial,sans-serif;
+  --font-ui: "Barlow","Helvetica Neue",Arial,sans-serif;
+  --font-accent: "Arvo",Rockwell,Georgia,serif;
+  --font-wordmark: "Baskervville",Georgia,"Times New Roman",serif;
+  --font-mono: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+.hero { font-family: var(--font-headline); font-size: 82px; font-weight: 900; line-height: 1.02; letter-spacing: -0.01em; }
+.h1 { font-family: var(--font-headline); font-size: 53px; font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; }
+.h2 { font-family: var(--font-headline); font-size: 42px; font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; }
+.h3 { font-family: var(--font-headline); font-size: 34px; font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; }
+.h4 { font-family: var(--font-headline); font-size: 27px; font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; }
+.label { font-family: var(--font-headline); font-size: 19px; font-weight: 900; line-height: 1.14; letter-spacing: 0.13em; }
+.eyebrow { font-family: var(--font-headline); font-size: 13px; font-weight: 900; line-height: 1.14; letter-spacing: 0.13em; }
+.stat { font-family: var(--font-headline); font-size: 42px; font-weight: 900; line-height: 1.1; }
+.body { font-family: var(--font-ui); font-size: 17px; font-weight: 400; line-height: 1.65; }
+.body-sm { font-family: var(--font-ui); font-size: 15px; font-weight: 400; line-height: 1.55; }
+.ui { font-family: var(--font-ui); font-size: 15px; font-weight: 600; line-height: 1.5; }
+.caption { font-family: var(--font-ui); font-size: 13px; font-weight: 400; line-height: 1.5; }
+.micro { font-family: var(--font-ui); font-size: 11px; font-weight: 600; line-height: 1.4; letter-spacing: 0.04em; }
+.quote { font-family: var(--font-accent); font-size: 34px; font-weight: 400; line-height: 1.14; }
+.subhead { font-family: var(--font-accent); font-size: 19px; font-weight: 700; line-height: 1.14; }
+@font-face { font-family: "Baskervville"; src: url("fonts/Baskervville-Variable.ttf") format("truetype"); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Baskervville"; src: url("fonts/Baskervville-Italic-Variable.ttf") format("truetype"); font-weight: 400 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "Arvo"; src: url("fonts/Arvo-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Arvo"; src: url("fonts/Arvo-Italic.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Arvo"; src: url("fonts/Arvo-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Arvo"; src: url("fonts/Arvo-BoldItalic.ttf") format("truetype"); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("fonts/Barlow-Light.ttf") format("truetype"); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("fonts/Barlow-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("fonts/Barlow-Italic.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("fonts/Barlow-Medium.ttf") format("truetype"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("fonts/Barlow-SemiBold.ttf") format("truetype"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("fonts/Barlow-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("fonts/Barlow-BoldItalic.ttf") format("truetype"); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("fonts/Barlow-ExtraBold.ttf") format("truetype"); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("fonts/Barlow-Black.ttf") format("truetype"); font-weight: 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("fonts/Barlow-BlackItalic.ttf") format("truetype"); font-weight: 900; font-style: italic; font-display: swap; }

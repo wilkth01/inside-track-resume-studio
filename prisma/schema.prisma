@@ -1,0 +1,204 @@
+// Inside Track Resume Studio data model. SQLite has no enums or scalar lists, so enum-like
+// fields are strings (validated in code) and arrays are stored as JSON.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  role      String   @default("STUDENT") // STUDENT | ADMIN
+  classYear String?
+  major     String?
+  isDemo    Boolean  @default(false) // seeded fictional student
+  createdAt DateTime @default(now())
+
+  resumes  Resume[]
+  reviews  Review[]
+  events   UsageEvent[]
+}
+
+model Resume {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title      String
+  data       Json
+  templateId String   @default("basic")
+  pathway    String   @default("FORM") // COACH | INSIDE_TRACK | FORM | UPLOAD
+  sectionOrder Json?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  coachSessions CoachSession[]
+  reviews       Review[]
+}
+
+model CoachSession {
+  id          String   @id @default(cuid())
+  resumeId    String
+  resume      Resume   @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  messages    Json
+  currentStep String   @default("name")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Review {
+  id                  String   @id @default(cuid())
+  userId              String
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resumeId            String?
+  resume              Resume?  @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+  sourceText          String
+  workingText         String?
+  reviewType          String // RUBRIC | RUBRIC_KEYWORDS | POSTING
+  industryListId      String?
+  rubricVersionId     String
+  rubric              Rubric   @relation(fields: [rubricVersionId], references: [id])
+  postingId           String?
+  posting             JobPosting? @relation(fields: [postingId], references: [id], onDelete: SetNull)
+  previousReviewId    String?
+  overallScore        Int
+  overallComment      String   @default("")
+  criterionScores     Json
+  keywordReport       Json
+  lineFeedback        Json
+  deterministicChecks Json
+  createdAt           DateTime @default(now())
+
+  chats   ReviewChat[]
+  actions SuggestionAction[]
+}
+
+model ReviewChat {
+  id       String @id @default(cuid())
+  reviewId String
+  review   Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  messages Json
+}
+
+model SuggestionAction {
+  id        String   @id @default(cuid())
+  reviewId  String
+  review    Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  lineId    String
+  action    String // ACCEPTED | DISMISSED | EDITED
+  createdAt DateTime @default(now())
+}
+
+model Rubric {
+  id          String    @id @default(cuid())
+  name        String
+  version     Int
+  status      String    @default("DRAFT") // DRAFT | PUBLISHED | ARCHIVED
+  appliesTo   String    @default("RESUME") // RESUME | CV
+  notes       String    @default("")
+  changeNote  String?
+  publishedAt DateTime?
+  createdBy   String    @default("CDD Staff")
+  createdAt   DateTime  @default(now())
+
+  criteria RubricCriterion[]
+  reviews  Review[]
+}
+
+model RubricCriterion {
+  id          String @id @default(cuid())
+  rubricId    String
+  rubric      Rubric @relation(fields: [rubricId], references: [id], onDelete: Cascade)
+  key         String
+  name        String
+  description String
+  weight      Int
+  levels      Json // [{ level: 1..4, label, descriptor }]
+  order       Int
+}
+
+model KeywordList {
+  id        String   @id @default(cuid())
+  name      String
+  category  String // COMPETENCY | ACTION_VERB | WEAK_PHRASE | INDUSTRY
+  industry  String?
+  updatedAt DateTime @updatedAt
+
+  keywords Keyword[]
+}
+
+model Keyword {
+  id          String      @id @default(cuid())
+  listId      String
+  list        KeywordList @relation(fields: [listId], references: [id], onDelete: Cascade)
+  term        String
+  synonyms    Json // string[]
+  weight      Int         @default(1)
+  replacement String? // weak phrases: suggested alternative; action verbs: category
+}
+
+model KeywordSuggestion {
+  id               String   @id @default(cuid())
+  term             String   @unique
+  count            Int
+  sourcePostingIds Json
+  reason           String?
+  listCategory     String?
+  status           String   @default("PENDING") // PENDING | APPROVED | DISMISSED
+  targetListId     String?
+  createdAt        DateTime @default(now())
+}
+
+model JobPosting {
+  id           String   @id @default(cuid())
+  title        String
+  org          String
+  text         String
+  analysis     Json?
+  savedByAdmin Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  reviews Review[]
+}
+
+model CalibrationSample {
+  id              String @id @default(cuid())
+  label           String
+  resumeText      String
+  counselorScores Json // { [criterionKey]: 1..4 }
+  notes           String @default("")
+}
+
+model UsageEvent {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  payload   Json
+  createdAt DateTime @default(now())
+
+  @@index([type, createdAt])
+  @@index([userId])
+}
+
+model LlmCall {
+  id           String   @id @default(cuid())
+  task         String
+  provider     String
+  model        String
+  inputTokens  Int
+  outputTokens Int
+  latencyMs    Int
+  ok           Boolean
+  createdAt    DateTime @default(now())
+}
+
+model AppState {
+  key   String @id
+  value String
+}
