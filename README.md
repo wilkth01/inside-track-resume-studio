@@ -78,10 +78,10 @@ Reset Demo Data always seeds with the mock, even when a real provider is configu
 
 ## Hosted Staff Beta
 
-`DEPLOY.md` has step-by-step setup for a password-protected copy on Railway (about $5 a month) using OpenAI `gpt-6-luna`. The pieces it relies on, all off by default:
+`DEPLOY.md` has step-by-step setup for a password-protected copy on Render (Starter plus a 1 GB disk, about $7.10 a month; Railway also works) using OpenAI `gpt-6-luna`. The pieces it relies on, all off by default:
 - `SITE_PASSWORD`: `proxy.ts` sends every request to `/gate` until the shared password is entered. `/api/health` stays open for the host's health check.
 - `STAFF_BETA=1`: shows the "Test Data Only" notice with sample resume links on the Review and Build screens.
-- `Dockerfile` + `railway.json`: Node 24 with LibreOffice and Calibri/Cambria-compatible fonts. `scripts/start-prod.mjs` applies migrations, seeds fictional data only when the database is empty, then starts Next.js.
+- `Dockerfile` + `render.yaml` (and `railway.json`): Node 24 with LibreOffice and Calibri/Cambria-compatible fonts. `scripts/start-prod.mjs` applies migrations, seeds fictional data only when the database is empty, then starts Next.js.
 - `OPENAI_REASONING_EFFORT` (default `none`): reasoning effort for OpenAI models. Temperature is never sent to OpenAI, because current models reject it.
 
 ## Resetting the Demo
