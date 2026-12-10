@@ -11,6 +11,9 @@ import type { LineFeedbackItem } from "@/lib/llm/prompts/lineFeedback";
 import { COMPETENCIES, COMPETENCY_LABELS } from "@/lib/resume/types";
 import { logEvent } from "@/lib/usage";
 import { getPublishedRubric } from "@/lib/rubric";
+import { categoryFor, type Category } from "@/lib/review/categories";
+import { computeDocLayout } from "@/lib/review/docLayoutPdf";
+import type { DocLayout } from "@/lib/review/docLayout";
 
 export type ReviewType = "RUBRIC" | "RUBRIC_KEYWORDS" | "POSTING";
 export type KeywordGroup = {
@@ -26,7 +29,7 @@ export type KeywordReport = {
   weakPhrases: DeterministicChecks["weakPhrases"];
   postingTitle?: string;
 };
-export type CriterionScore = { key: string; name: string; weight: number; level: number; rationale: string; evidenceLineIds: string[]; levels: Array<{ level: number; label: string; descriptor: string }> };
+export type CriterionScore = { key: string; name: string; weight: number; category?: Category; level: number; rationale: string; evidenceLineIds: string[]; levels: Array<{ level: number; label: string; descriptor: string }> };
 export type StoredFeedback = LineFeedbackItem & { id: string };
 
 const STOP = new Set(["and", "the", "with", "for", "from", "experience", "ability", "skills", "strong", "an", "a", "of", "in", "to", "or", "such", "as", "by", "date", "program", "accredited", "related", "field", "degree", "bachelor", "bachelor's", "equivalent", "including", "knowledge", "familiarity", "basics", "pursuing", "standing", "above", "prior", "plan", "interest", "valid", "proficiency", "strong"]);
@@ -86,6 +89,7 @@ export async function runReview(opts: {
   postingId?: string | null;
   postingText?: string | null;
   resumeId?: string | null;
+  documentId?: string | null;
   previousReviewId?: string | null;
   createdAt?: Date;
   skipEvents?: boolean;
@@ -150,7 +154,7 @@ export async function runReview(opts: {
 
   // Rubric + LLM tasks in parallel
   const rubric = await getPublishedRubric(opts.docType === "CV" ? "CV" : "RESUME");
-  const criteria = rubric.criteria.map((c) => ({ key: c.key, name: c.name, weight: c.weight, description: c.description, levels: c.levels as Array<{ level: number; label: string; descriptor: string }> }));
+  const criteria = rubric.criteria.map((c) => ({ key: c.key, name: c.name, weight: c.weight, category: categoryFor(c.key, c.category), description: c.description, levels: c.levels as Array<{ level: number; label: string; descriptor: string }> }));
   const contact = heuristicParse(text).contact;
   const numberedText = numbered(lines);
   const checksSummary = summarizeChecks(checks);
@@ -162,9 +166,14 @@ export async function runReview(opts: {
   const validIds = new Set(lines.map((l) => l.id));
   const criterionScores: CriterionScore[] = criteria.map((c) => {
     const s = scored.criteria.find((x) => x.key === c.key);
-    return { key: c.key, name: c.name, weight: c.weight, levels: c.levels, level: s?.level ?? 2, rationale: s?.rationale ?? "Not scored.", evidenceLineIds: (s?.evidenceLineIds ?? []).filter((id) => validIds.has(id)) };
+    return { key: c.key, name: c.name, weight: c.weight, category: c.category, levels: c.levels, level: s?.level ?? 2, rationale: s?.rationale ?? "Not scored.", evidenceLineIds: (s?.evidenceLineIds ?? []).filter((id) => validIds.has(id)) };
   });
   const overallScore = overallFromLevels(criterionScores);
+  let docLayout: DocLayout | null = null;
+  if (opts.documentId) {
+    const doc = await db.sourceDocument.findUnique({ where: { id: opts.documentId }, select: { pdf: true } });
+    if (doc?.pdf) docLayout = await computeDocLayout(doc.pdf, lines);
+  }
   const items: StoredFeedback[] = fb.items.filter((i) => validIds.has(i.lineId)).map((i, n) => ({ ...i, id: `f${n + 1}` }));
 
   const review = await db.review.create({
@@ -178,6 +187,8 @@ export async function runReview(opts: {
       rubricVersionId: rubric.id,
       postingId,
       previousReviewId: opts.previousReviewId ?? null,
+      documentId: opts.documentId ?? null,
+      ...(docLayout ? { docLayout } : {}),
       overallScore,
       overallComment: scored.overallComment,
       criterionScores,

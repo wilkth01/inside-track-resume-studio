@@ -25,6 +25,8 @@ All milestones done (M1-M13). See Final Summary at the end.
 
 - **M13 Docs:** `README.md` covers Windows setup, environment variables, mock mode, switching providers, resetting the demo, scripts, architecture and what production would need. `npm run screenshots` now runs the route audit (`scripts/audit-routes.mjs`); the old Playwright "screenshots" project had no spec and was removed.
 
+- **Post-M13: score categories and original document view** (branch `review-categories-original-doc`). Each rubric criterion has a category (General, Formatting, Content; staff change it in the rubric editor). The review page shows a score out of 100 per category under the overall score, and the Rubric tab groups criteria by category. Overall score is unchanged (weighted average of all criteria), so old reviews still compare. Uploaded PDF and DOCX files are stored (`SourceDocument`); DOCX is converted to PDF by Word (PowerShell) or LibreOffice (`lib/parse/docxToPdf.ts`), else the text view is used. When a review runs, each line is matched to text positions on the PDF (`lib/review/docLayout.ts`) and stored as `Review.docLayout`; the page renders the PDF with pdf.js and overlays highlights. Tests: `tests/unit/review-categories.test.ts`, extended `tests/e2e/review.spec.ts`. Not verified: Word conversion (only LibreOffice was available in the build container).
+
 ## Decisions
 - `cacheComponents` is off. Pages read per-user SQLite data; dynamic-by-default is simpler for a local demo.
 - Brand CSS is imported into the `base` cascade layer so Tailwind utilities still win.

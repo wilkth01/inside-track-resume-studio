@@ -10,7 +10,7 @@ export class ExtractError extends Error {
 /** Rebuilds visual lines from positioned PDF text items. */
 async function pdfToText(buf: Uint8Array): Promise<string> {
   const { extractTextItems } = await import("unpdf");
-  const { items } = await extractTextItems(buf);
+  const { items } = await extractTextItems(buf.slice()); // copy: pdf.js detaches the buffer it is given
   const pages: string[] = [];
   for (const pageItems of items) {
     const rows: Array<{ y: number; parts: Array<{ x: number; s: string; w: number }> }> = [];

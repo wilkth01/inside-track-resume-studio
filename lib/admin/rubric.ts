@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { scoreAgainst } from "@/lib/review/pipeline";
+import { CATEGORIES, categoryFor } from "@/lib/review/categories";
 
 export const LevelSchema = z.object({ level: z.number().int().min(1).max(4), label: z.string().trim().min(1).max(40), descriptor: z.string().trim().min(1).max(600) });
 export const CriterionSchema = z.object({
@@ -9,6 +10,7 @@ export const CriterionSchema = z.object({
   name: z.string().trim().min(2).max(80),
   description: z.string().trim().max(400),
   weight: z.number().int().min(0).max(100),
+  category: z.enum(CATEGORIES).default("GENERAL"),
   levels: z.array(LevelSchema).length(4),
 });
 export const DraftSchema = z.object({ name: z.string().trim().min(2).max(80), notes: z.string().max(2000), criteria: z.array(CriterionSchema).min(1).max(20) });
@@ -38,7 +40,7 @@ export async function newDraft(appliesTo: "RESUME" | "CV") {
   return db.rubric.create({
     data: {
       name: base?.name ?? (appliesTo === "CV" ? "CV Rubric" : "Resume Rubric"), appliesTo, status: "DRAFT", version: (max._max.version ?? 0) + 1, notes: base?.notes ?? "",
-      criteria: { create: (base?.criteria ?? []).map((c) => ({ key: c.key, name: c.name, description: c.description, weight: c.weight, levels: c.levels as object, order: c.order })) },
+      criteria: { create: (base?.criteria ?? []).map((c) => ({ key: c.key, name: c.name, description: c.description, weight: c.weight, category: categoryFor(c.key, c.category), levels: c.levels as object, order: c.order })) },
     },
   });
 }
@@ -47,14 +49,14 @@ export async function saveDraft(id: string, d: DraftInput) {
   await db.$transaction([
     db.rubric.update({ where: { id }, data: { name: d.name, notes: d.notes } }),
     db.rubricCriterion.deleteMany({ where: { rubricId: id } }),
-    db.rubricCriterion.createMany({ data: d.criteria.map((c, i) => ({ rubricId: id, key: c.key, name: c.name, description: c.description, weight: c.weight, levels: c.levels, order: i })) }),
+    db.rubricCriterion.createMany({ data: d.criteria.map((c, i) => ({ rubricId: id, key: c.key, name: c.name, description: c.description, weight: c.weight, category: c.category, levels: c.levels, order: i })) }),
   ]);
 }
 
 export async function publish(id: string, changeNote: string) {
   const r = await loadRubric(id);
   if (!r || r.status !== "DRAFT") throw new Error("Only a draft can be published.");
-  const problems = draftProblems({ name: r.name, notes: r.notes, criteria: r.criteria.map((c) => ({ key: c.key, name: c.name, description: c.description, weight: c.weight, levels: c.levels as DraftInput["criteria"][number]["levels"] })) });
+  const problems = draftProblems({ name: r.name, notes: r.notes, criteria: r.criteria.map((c) => ({ key: c.key, name: c.name, description: c.description, weight: c.weight, category: categoryFor(c.key, c.category), levels: c.levels as DraftInput["criteria"][number]["levels"] })) });
   if (problems.length) throw new Error(problems.join(" "));
   await db.$transaction([
     db.rubric.updateMany({ where: { appliesTo: r.appliesTo, status: "PUBLISHED" }, data: { status: "ARCHIVED" } }),

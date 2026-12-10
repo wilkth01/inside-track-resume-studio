@@ -7,9 +7,10 @@ import { Button } from "@/components/ui/Button";
 import { SortableList } from "@/components/build/Sortable";
 import type { CalibrationResult } from "@/lib/admin/rubric";
 import { cn } from "@/lib/cn";
+import { CATEGORIES, CATEGORY_INFO, type Category } from "@/lib/review/categories";
 
 type Level = { level: number; label: string; descriptor: string };
-type Crit = { id: string; key: string; name: string; description: string; weight: number; levels: Level[] };
+type Crit = { id: string; key: string; name: string; description: string; weight: number; category: Category; levels: Level[] };
 const LABELS = ["Beginning", "Developing", "Proficient", "Exemplary"];
 let n = 0;
 const tmpId = () => `c${Date.now().toString(36)}${n++}`;
@@ -84,6 +85,14 @@ export function RubricEditor({ rubric }: { rubric: { id: string; name: string; n
             <Scale size={18} aria-hidden="true" /> Weights total {total} of 100{total !== 100 && (total < 100 ? ` (add ${100 - total})` : ` (remove ${total - 100})`)}
           </p>
         </div>
+        <p className="m-0 mb-3 text-sm text-secondary">
+          Each criterion counts toward one score category on the student&apos;s review.{" "}
+          {CATEGORIES.map((cat, i) => {
+            const w = crit.filter((c) => c.category === cat).reduce((s, c) => s + (Number.isFinite(c.weight) ? c.weight : 0), 0);
+            return <span key={cat}>{i > 0 && ", "}<strong className="text-heading">{CATEGORY_INFO[cat].label}</strong> {w}</span>;
+          })}
+          .
+        </p>
         <div className="flex flex-col gap-3">
           <SortableList items={crit} label="criteria" onReorder={(cs) => { setCrit(cs); setDirty(true); }} render={(c, i, handle) => (
             <div className="bg-white shadow-sm">
@@ -92,6 +101,10 @@ export function RubricEditor({ rubric }: { rubric: { id: string; name: string; n
                 <span className="w-6 text-sm text-secondary">{i + 1}.</span>
                 <label className="sr-only" htmlFor={`${c.id}-name`}>Criterion {i + 1} name</label>
                 <input id={`${c.id}-name`} className="field min-h-10! min-w-[200px] flex-1 py-1.5!" value={c.name} onChange={(e) => upd(c.id, { name: e.target.value })} />
+                <label className="sr-only" htmlFor={`${c.id}-cat`}>Criterion {i + 1} category</label>
+                <select id={`${c.id}-cat`} className="field min-h-10! w-auto py-1.5!" value={c.category} onChange={(e) => upd(c.id, { category: e.target.value as Category })}>
+                  {CATEGORIES.map((cat) => <option key={cat} value={cat}>{CATEGORY_INFO[cat].label}</option>)}
+                </select>
                 <label className="flex items-center gap-2 text-sm font-semibold text-heading" htmlFor={`${c.id}-w`}>Weight</label>
                 <input id={`${c.id}-w`} type="number" min={0} max={100} className="field min-h-10! w-20 py-1.5! text-right" value={Number.isFinite(c.weight) ? c.weight : ""} onChange={(e) => upd(c.id, { weight: e.target.value === "" ? NaN : Number(e.target.value) })} />
                 <button type="button" className="btn btn-ghost btn-sm" aria-expanded={open === c.id} aria-controls={`${c.id}-body`} onClick={() => setOpen((o) => (o === c.id ? null : c.id))}>
@@ -123,7 +136,7 @@ export function RubricEditor({ rubric }: { rubric: { id: string; name: string; n
         </div>
         <Button className="mt-3" variant="secondary" size="sm" onClick={() => {
           const id = tmpId();
-          setCrit((cs) => [...cs, { id, key: slug(`criterion ${cs.length + 1}`), name: "New Criterion", description: "", weight: 0, levels: LABELS.map((label, i) => ({ level: i + 1, label, descriptor: "Describe what this level looks like." })) }]);
+          setCrit((cs) => [...cs, { id, key: slug(`criterion ${cs.length + 1}`), name: "New Criterion", description: "", weight: 0, category: "GENERAL", levels: LABELS.map((label, i) => ({ level: i + 1, label, descriptor: "Describe what this level looks like." })) }]);
           setOpen(id);
           setDirty(true);
         }}><Plus size={16} aria-hidden="true" /> Add a Criterion</Button>

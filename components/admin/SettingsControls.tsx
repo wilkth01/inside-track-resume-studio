@@ -39,7 +39,7 @@ export function ResetDemo() {
   );
 }
 
-type Counts = { reviews: number; resumes: number; events: number; students: number; postings: number };
+type Counts = { reviews: number; resumes: number; events: number; students: number; postings: number; documents: number };
 
 export function Retention() {
   const router = useRouter();
@@ -49,10 +49,10 @@ export function Retention() {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const n = Number(days);
   const valid = Number.isInteger(n) && n >= 1 && n <= 3650;
-  const describe = (c: Counts) => `${c.reviews} reviews, ${c.resumes} resumes, ${c.students} student accounts and ${c.postings} student-pasted postings; ${c.events} usage events lose their link to a student`;
+  const describe = (c: Counts) => `${c.reviews} reviews, ${c.resumes} resumes, ${c.students} student accounts, ${c.postings} student-pasted postings and ${c.documents} uploaded files; ${c.events} usage events lose their link to a student`;
   return (
     <div className="grid gap-3">
-      <p className="m-0">Removes student reviews and resumes not changed in the last N days, then accounts left empty. Dashboard totals keep their counts but no longer point to a person. Rubrics, keyword lists and sample postings are kept.</p>
+      <p className="m-0">Removes student reviews, resumes and uploaded files not changed in the last N days, then accounts left empty. Dashboard totals keep their counts but no longer point to a person. Rubrics, keyword lists and sample postings are kept.</p>
       <form className="flex flex-wrap items-end gap-3" onSubmit={async (e) => {
         e.preventDefault();
         if (!valid) { setMsg({ ok: false, text: "Enter a whole number of days from 1 to 3650." }); return; }

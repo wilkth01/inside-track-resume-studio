@@ -10,6 +10,7 @@ import { handleError, jsonError } from "@/lib/api";
 const Body = z.object({
   text: z.string().max(40000).optional(),
   resumeId: z.string().optional(),
+  documentId: z.string().optional().nullable(),
   reviewType: z.enum(["RUBRIC", "RUBRIC_KEYWORDS", "POSTING"]),
   docType: z.enum(["RESUME", "CV"]).default("RESUME"),
   industryListId: z.string().optional().nullable(),
@@ -32,7 +33,12 @@ export async function POST(req: Request) {
     if (text.trim().length < 40) return jsonError("Add your resume text first. Upload a file, paste it in, or pick a saved resume.");
     if (b.reviewType === "RUBRIC_KEYWORDS" && !b.industryListId) return jsonError("Choose a field for the keyword check.");
     if (b.reviewType === "POSTING" && !b.postingId && !b.postingText?.trim()) return jsonError("Paste a job posting or choose a sample.");
-    const review = await runReview({ userId: user.id, text, reviewType: b.reviewType, docType: b.docType, industryListId: b.industryListId, postingId: b.postingId, postingText: b.postingText, resumeId: b.resumeId });
+    let documentId: string | null = null;
+    if (b.documentId) {
+      const d = await db.sourceDocument.findFirst({ where: { id: b.documentId, userId: user.id }, select: { id: true } });
+      documentId = d?.id ?? null;
+    }
+    const review = await runReview({ documentId, userId: user.id, text, reviewType: b.reviewType, docType: b.docType, industryListId: b.industryListId, postingId: b.postingId, postingText: b.postingText, resumeId: b.resumeId });
     return NextResponse.json({ id: review.id });
   } catch (e) {
     return handleError(e);

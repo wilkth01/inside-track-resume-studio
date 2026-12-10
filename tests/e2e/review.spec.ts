@@ -12,6 +12,16 @@ test.describe("Review path", () => {
     await page.getByText("Rubric Review", { exact: true }).click();
     await startReview(page);
     await expect(page.getByText("Rubric Review").first()).toBeVisible();
+    // The uploaded PDF shows as it looks, with a text view alongside.
+    await expect(page.getByRole("heading", { name: "Your Resume as Uploaded" })).toBeVisible();
+    await expect(page.getByRole("img", { name: /Page 1 of 1 of your uploaded resume/ })).toBeVisible();
+    await page.getByRole("button", { name: "Text View" }).click();
+    await expect(page.getByRole("list", { name: "Your resume, line by line" })).toContainText("Jordan Example");
+    // Category scores link to their criteria.
+    for (const c of ["General", "Formatting", "Content"]) await expect(page.getByRole("button", { name: new RegExp(`^${c}`) })).toBeVisible();
+    await page.getByRole("button", { name: /^Content/ }).click();
+    await expect(page.getByRole("tab", { name: "Rubric" })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("heading", { name: /Content \d+\/100/ })).toBeFocused();
   });
 
   test("upload a DOCX and get a rubric + keywords review", async ({ page }) => {
@@ -23,6 +33,14 @@ test.describe("Review path", () => {
     await page.getByText("Rubric + Keywords", { exact: true }).click();
     await page.getByLabel("Your Field").selectOption({ label: "Business & Finance" });
     await startReview(page);
+    // Word files are converted to PDF when Word or LibreOffice is available; otherwise the text view explains why.
+    const original = page.getByRole("button", { name: "Original Document" });
+    await expect(original.or(page.getByText("We couldn't turn sample.docx into a PDF"))).toBeVisible();
+    if (await original.isVisible()) {
+      await expect(page.getByText("sample.docx, converted to PDF")).toBeVisible();
+      await page.getByRole("button", { name: /^Line 8, Fix This/ }).click();
+      await expect(page.getByRole("article", { name: "Feedback for line 8" })).toBeVisible();
+    }
     await page.getByRole("tab", { name: "Keywords" }).click();
     await expect(page.getByRole("region", { name: "Business & Finance" })).toBeVisible();
     await expect(page.getByText("of the field's keywords appear in your resume")).toBeVisible();
