@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { loadOwnedResume, toDTO } from "@/lib/draft";
 import { SectionHeading } from "@/components/ui/Typography";
+import { BetaNotice } from "@/components/review/BetaNotice";
 import { BuildStart } from "@/components/build/BuildStart";
 
 export const metadata: Metadata = { title: "Build My Resume" };
@@ -17,6 +18,7 @@ export default async function BuildPage({ searchParams }: { searchParams: Promis
         </div>
       </div>
       <div className="container-page py-10">
+        <BetaNotice />
         <BuildStart chosen={chosen ? toDTO(chosen) : null} current={current ? toDTO(current) : null} />
       </div>
     </div>

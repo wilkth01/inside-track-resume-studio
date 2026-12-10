@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
 import { SectionHeading } from "@/components/ui/Typography";
+import { BetaNotice } from "@/components/review/BetaNotice";
 import { ReviewStart } from "@/components/review/ReviewStart";
 
 export const metadata: Metadata = { title: "Review My Resume" };
@@ -22,6 +23,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
         </div>
       </div>
       <div className="container-page py-10">
+        <BetaNotice />
         <ReviewStart
           resumes={resumes.map((r) => ({ id: r.id, title: r.title, updated: r.updatedAt.toISOString() }))}
           lists={lists}
