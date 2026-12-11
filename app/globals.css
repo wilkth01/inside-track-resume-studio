@@ -132,12 +132,38 @@
 }
 
 @layer components {
-  /* Dotted grid ground from the Inside Track poster. Heroes and empty states only. */
+  /* Dotted grid ground from the Inside Track poster. Heroes and empty states only.
+     The dots form a frame and fade out before they reach any text, the same way the brand uses
+     single-hue scrims to protect type: a strip along the top and bottom edges of the band, plus
+     the side margins outside the content column when the window is wider than it. Text never
+     sits on dots, whatever the layout inside, so pages need no extra markup. */
   .dot-grid {
+    --dot-strip: 10px;  /* fully dotted rows at the top and bottom edge */
+    --dot-fade: 22px;   /* then fade to nothing, well inside the band's 32px+ padding */
+    --dot-side: max(0px, (100% - var(--container-max)) / 2);
+    position: relative;
+    isolation: isolate;
     background-color: var(--surface-page);
+  }
+  .dot-grid::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
     background-image: radial-gradient(circle, var(--dot-color) 1.1px, transparent 1.3px);
     background-size: 9px 9px;
     background-position: 4px 4px;
+    -webkit-mask-image:
+      linear-gradient(to bottom, #000 var(--dot-strip), transparent calc(var(--dot-strip) + var(--dot-fade))),
+      linear-gradient(to top, #000 var(--dot-strip), transparent calc(var(--dot-strip) + var(--dot-fade))),
+      linear-gradient(to right, #000 var(--dot-side), transparent calc(var(--dot-side) + var(--page-gutter)),
+        transparent calc(100% - var(--dot-side) - var(--page-gutter)), #000 calc(100% - var(--dot-side)));
+    mask-image:
+      linear-gradient(to bottom, #000 var(--dot-strip), transparent calc(var(--dot-strip) + var(--dot-fade))),
+      linear-gradient(to top, #000 var(--dot-strip), transparent calc(var(--dot-strip) + var(--dot-fade))),
+      linear-gradient(to right, #000 var(--dot-side), transparent calc(var(--dot-side) + var(--page-gutter)),
+        transparent calc(100% - var(--dot-side) - var(--page-gutter)), #000 calc(100% - var(--dot-side)));
   }
 
   /* Page container */
