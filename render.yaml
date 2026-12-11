@@ -1,0 +1,30 @@
+# Render Blueprint for the staff beta (alternative to railway.json). See DEPLOY.md.
+# One Docker web service on the $7 plan with a 1 GB disk for the SQLite database.
+services:
+  - type: web
+    runtime: docker
+    name: inside-track-beta
+    plan: 0.5c-512mb
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    disk:
+      name: app-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: LLM_PROVIDER
+        value: openai
+      - key: LLM_MODEL
+        value: gpt-6-luna
+      - key: STAFF_BETA
+        value: "1"
+      - key: PORT
+        value: "3000"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: SITE_PASSWORD
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
