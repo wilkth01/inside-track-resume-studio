@@ -1,7 +1,7 @@
 "use client";
 
 import { scoreBand } from "@/lib/review/band";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Download, FilePenLine, RefreshCw, MessageSquare, ChevronLeft, ChevronRight, Undo2, Check } from "lucide-react";
 import type { CriterionScore, KeywordReport, StoredFeedback } from "@/lib/review/pipeline";
@@ -11,6 +11,9 @@ import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import { CompetencyTags, DiffText, LevelMeter, Marker, SEVERITY_LABEL, WithPlaceholders, type Severity } from "./parts";
 import { ReviewChat } from "./ReviewChat";
+import { OriginalDocument } from "./OriginalDocument";
+import type { DocLayout } from "@/lib/review/docLayout";
+import { CATEGORY_INFO, categoryFor, type CategoryScore } from "@/lib/review/categories";
 
 export type ResultsData = {
   id: string;
@@ -22,6 +25,7 @@ export type ResultsData = {
   rubricVersion: number;
   appliesTo: string;
   criteria: CriterionScore[];
+  categories: CategoryScore[];
   keywords: KeywordReport;
   feedback: StoredFeedback[];
   sourceLines: ResumeLine[];
@@ -29,6 +33,7 @@ export type ResultsData = {
   previousScore: number | null;
   previousSameRubric: boolean;
   postingTitle: string | null;
+  document: { filename: string; conversion: string; hasPdf: boolean; layout: DocLayout | null } | null;
 };
 
 const TYPE_LABEL = { RUBRIC: "Rubric Review", RUBRIC_KEYWORDS: "Rubric + Keywords", POSTING: "Match a Job Posting" } as const;
@@ -52,8 +57,22 @@ export function ReviewResults({ review, initialStatus, initialChat, readOnly = f
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
+  const [rubricFocus, setRubricFocus] = useState<string | null>(null);
   const [announce, setAnnounce] = useState("");
   const lineRefs = useRef<Record<string, HTMLElement | null>>({});
+  const canShowOriginal = !!review.document?.hasPdf;
+  // A whole page is too small to read on a phone, so phones start in the text view.
+  const isPhone = useSyncExternalStore(
+    (cb) => { const m = window.matchMedia("(max-width: 767px)"); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); },
+    () => window.matchMedia("(max-width: 767px)").matches,
+    () => false,
+  );
+  const [chosenView, setView] = useState<"original" | "text" | null>(null);
+  const view = chosenView ?? (canShowOriginal && !isPhone ? "original" : "text");
+  const [docFailed, setDocFailed] = useState(false);
+  const showOriginal = canShowOriginal && view === "original" && !docFailed;
+  const onDocFailed = useCallback(() => setDocFailed(true), []);
+  const registerRef = useCallback((id: string, el: HTMLElement | null) => { lineRefs.current[id] = el; }, []);
 
   const byLine = useMemo(() => Object.fromEntries(review.feedback.map((f) => [f.lineId, f])), [review.feedback]);
   const flagged = useMemo(() => [...review.feedback].sort((a, b) => Number(a.lineId.slice(1)) - Number(b.lineId.slice(1))).map((f) => f.lineId), [review.feedback]);
@@ -224,6 +243,32 @@ export function ReviewResults({ review, initialStatus, initialChat, readOnly = f
           </div>
           )}
         </div>
+        <div className="container-page pb-10">
+          <h2 className="sr-only">Score by Category</h2>
+          <ul className="m-0 grid list-none gap-4 p-0 md:grid-cols-3">
+            {review.categories.map((c) => (
+              <li key={c.category}>
+                <button
+                  type="button"
+                  onClick={() => { setTab("rubric"); setRubricFocus(c.category); }}
+                  className="flex h-full w-full cursor-pointer flex-col border-0 border-t-4 border-solid border-navy bg-white p-5 text-left shadow-sm transition-shadow hover:shadow-md"
+                >
+                  <span className="flex items-baseline justify-between gap-3">
+                    <span className="font-condensed text-lg font-extrabold tracking-wide text-navy uppercase">{c.label}</span>
+                    <span className="text-xs text-secondary">{c.share}% of overall</span>
+                  </span>
+                  <span className="mt-1 flex items-baseline gap-1">
+                    <span className="stat-number text-5xl">{c.score ?? "--"}</span>
+                    <span className="font-headline text-lg font-bold text-secondary">/100</span>
+                  </span>
+                  <span className="mt-2 block h-2 w-full bg-neutral-100" aria-hidden="true"><span className="block h-full bg-wu-blue" style={{ width: `${c.score ?? 0}%` }} /></span>
+                  <span className="mt-3 text-sm text-body">{CATEGORY_INFO[c.category].blurb}</span>
+                  <span className="mt-2 text-sm font-semibold text-wu-blue">See {c.label.toLowerCase()} criteria</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       {error && <div role="alert" className="container-page mt-4"><p className="m-0 border-l-4 border-danger-500 bg-white px-4 py-3 font-semibold text-danger-500">{error}</p></div>}
@@ -234,7 +279,7 @@ export function ReviewResults({ review, initialStatus, initialChat, readOnly = f
         <section aria-labelledby="doc-h">
           <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 id="doc-h" className="m-0 text-2xl!">Line by Line</h2>
+              <h2 id="doc-h" className="m-0 text-2xl!">{showOriginal ? "Your Resume as Uploaded" : "Line by Line"}</h2>
               <p className="m-0 mt-1 text-sm text-secondary">Select a marked line to see feedback. Press <kbd className="border border-line bg-white px-1 font-mono text-xs">j</kbd> and <kbd className="border border-line bg-white px-1 font-mono text-xs">k</kbd> to move between marked lines.</p>
             </div>
             <ul className="m-0 flex list-none flex-wrap gap-4 p-0 text-xs text-secondary" aria-label="Marker key">
@@ -243,6 +288,42 @@ export function ReviewResults({ review, initialStatus, initialChat, readOnly = f
               ))}
             </ul>
           </div>
+          {canShowOriginal && (
+            <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <div className="inline-flex border-2 border-navy" role="group" aria-label="Resume view">
+                {([["original", "Original Document"], ["text", "Text View"]] as const).map(([v, label]) => (
+                  <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={cn("min-h-10 cursor-pointer border-0 px-4 text-sm font-semibold", view === v ? "bg-navy text-white" : "bg-white text-heading hover:bg-neutral-50")}>{label}</button>
+                ))}
+              </div>
+              <p className="m-0 text-xs text-secondary">
+                {showOriginal
+                  ? `${review.document!.filename}${review.document!.conversion === "WORD" || review.document!.conversion === "LIBREOFFICE" ? ", converted to PDF" : ""}. Edits you accept show in the Text View and the revised DOCX; your file doesn't change.`
+                  : "The text we read from your file, with your edits."}
+              </p>
+            </div>
+          )}
+          {review.document && !review.document.hasPdf && (
+            <p className="m-0 mb-3 border-l-4 border-wu-blue bg-white px-4 py-2 text-sm text-body">
+              We couldn&apos;t turn {review.document.filename} into a PDF on this computer, so this shows the text we read from it.
+            </p>
+          )}
+          {docFailed && (
+            <p className="m-0 mb-3 border-l-4 border-wu-blue bg-white px-4 py-2 text-sm text-body">We couldn&apos;t display your original file, so this shows the text we read from it.</p>
+          )}
+          {showOriginal ? (
+            <OriginalDocument
+              reviewId={review.id}
+              layout={review.document!.layout}
+              byLine={byLine}
+              status={status}
+              selected={selected}
+              highlight={highlight}
+              onSelect={(id) => select(id)}
+              registerRef={registerRef}
+              inlineCard={(id) => feedbackCard(byLine[id], true)}
+              onFailed={onDocFailed}
+            />
+          ) : (
           <div className="border border-line-subtle bg-white px-2 py-6 shadow-md sm:px-6 md:px-10">
             <ol className="m-0 list-none p-0" aria-label="Your resume, line by line">
               {review.sourceLines.map((l) => {
@@ -290,6 +371,7 @@ export function ReviewResults({ review, initialStatus, initialChat, readOnly = f
               })}
             </ol>
           </div>
+          )}
         </section>
 
         {/* Side panel */}
@@ -339,7 +421,7 @@ export function ReviewResults({ review, initialStatus, initialChat, readOnly = f
                 {selectedFb && <p className="m-0 mt-3 text-sm text-secondary lg:hidden">The feedback for this line is open in your resume above.</p>}
               </div>
             )}
-            {tab === "rubric" && <CriteriaPanel criteria={review.criteria} onEvidence={showEvidence} />}
+            {tab === "rubric" && <CriteriaPanel criteria={review.criteria} categories={review.categories} focus={rubricFocus} onEvidence={showEvidence} />}
             {tab === "keywords" && <KeywordPanel report={review.keywords} onEvidence={showEvidence} />}
           </div>
         </aside>
@@ -421,36 +503,50 @@ function FeedbackCard({ f, original, current, status, busy, onAct, onPrev, onNex
   );
 }
 
-function CriteriaPanel({ criteria, onEvidence }: { criteria: CriterionScore[]; onEvidence: (ids: string[]) => void }) {
+function CriteriaPanel({ criteria, categories, focus, onEvidence }: { criteria: CriterionScore[]; categories: CategoryScore[]; focus: string | null; onEvidence: (ids: string[]) => void }) {
   const total = criteria.reduce((a, c) => a + c.weight, 0) || 1;
+  useEffect(() => {
+    if (!focus) return;
+    const el = document.getElementById(`cat-${focus}`);
+    el?.scrollIntoView({ block: "start", behavior: "smooth" });
+    el?.focus({ preventScroll: true });
+  }, [focus]);
   return (
     <div>
       <h2 className="m-0 mb-1 text-xl!">Rubric Scores</h2>
-      <p className="m-0 mb-4 text-sm text-secondary">Each criterion is scored 1 to 4. Weights show how much it counts toward your overall score.</p>
-      <ul className="m-0 list-none divide-y divide-line-subtle p-0">
-        {criteria.map((c) => {
-          const label = c.levels.find((l) => l.level === c.level)?.label ?? `Level ${c.level}`;
-          return (
-            <li key={c.key} className="py-4">
-              <div className="mb-2 flex items-baseline justify-between gap-3">
-                <h3 className="m-0 text-base! font-bold">{c.name}</h3>
-                <span className="shrink-0 text-xs text-secondary">Weight {Math.round((c.weight / total) * 100)}%</span>
-              </div>
-              <LevelMeter level={c.level} label={label} />
-              <p className="m-0 mt-2 text-sm leading-relaxed text-body">{c.rationale}</p>
-              {c.evidenceLineIds.length > 0 && (
-                <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                  <span className="text-xs text-secondary">Evidence:</span>
-                  {c.evidenceLineIds.slice(0, 6).map((id) => (
-                    <button key={id} type="button" className="tag tag-blue" onClick={() => onEvidence([id])}>Line {id.slice(1)}</button>
-                  ))}
-                  {c.evidenceLineIds.length > 1 && <button type="button" className="tag" onClick={() => onEvidence(c.evidenceLineIds)}>Show All</button>}
-                </div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+      <p className="m-0 mb-4 text-sm text-secondary">Each criterion is scored 1 to 4 and counts toward one category. Weights show how much it counts toward your overall score.</p>
+      {categories.filter((cat) => cat.score !== null).map((cat) => (
+        <section key={cat.category} aria-labelledby={`cat-${cat.category}`} className="mb-4">
+          <h3 id={`cat-${cat.category}`} tabIndex={-1} className="m-0 flex items-baseline justify-between gap-3 border-b-2 border-navy pb-1 text-base! outline-none">
+            <span className="font-condensed text-lg font-extrabold tracking-wide text-navy uppercase">{cat.label}</span>
+            <span className="text-sm font-bold text-heading">{cat.score}/100</span>
+          </h3>
+          <ul className="m-0 list-none divide-y divide-line-subtle p-0">
+            {criteria.filter((c) => categoryFor(c.key, c.category) === cat.category).map((c) => {
+              const label = c.levels.find((l) => l.level === c.level)?.label ?? `Level ${c.level}`;
+              return (
+                <li key={c.key} className="py-4">
+                  <div className="mb-2 flex items-baseline justify-between gap-3">
+                    <h4 className="m-0 text-base! font-bold">{c.name}</h4>
+                    <span className="shrink-0 text-xs text-secondary">Weight {Math.round((c.weight / total) * 100)}%</span>
+                  </div>
+                  <LevelMeter level={c.level} label={label} />
+                  <p className="m-0 mt-2 text-sm leading-relaxed text-body">{c.rationale}</p>
+                  {c.evidenceLineIds.length > 0 && (
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <span className="text-xs text-secondary">Evidence:</span>
+                      {c.evidenceLineIds.slice(0, 6).map((id) => (
+                        <button key={id} type="button" className="tag tag-blue" onClick={() => onEvidence([id])}>Line {id.slice(1)}</button>
+                      ))}
+                      {c.evidenceLineIds.length > 1 && <button type="button" className="tag" onClick={() => onEvidence(c.evidenceLineIds)}>Show All</button>}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
     </div>
   );
 }

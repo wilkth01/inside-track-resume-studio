@@ -44,7 +44,23 @@ All settings live in `.env.local`, which is git-ignored. **API keys go only in `
 | `ADMIN_PASSWORD` | `change-me` | Shared staff password. Staff sign-in is refused if it is not set. |
 | `SESSION_SECRET` | built-in demo value | Signs session cookies. Set any long random string. |
 | `DATABASE_URL` | `file:./dev.db` | SQLite file. |
+| `DOCX_TO_PDF` | `auto` | How uploaded Word files become PDFs for the review page: `auto` (Word, then LibreOffice), `word`, `libreoffice` or `off`. |
+| `SOFFICE_PATH` | empty | Full path to LibreOffice's `soffice` if it is not in the standard install folder or on `PATH`. |
 | `COUNSELOR_BOOKING_URL` | `https://example.com/book` | Placeholder target for every "Book a Counselor" link. CDD should supply the real one. |
+
+## Showing Uploaded Resumes as They Look
+
+The review page shows an uploaded PDF or Word file as it looks, with each marked line highlighted on the page. A **Text View** shows the text the app read, with any edits the student accepted; the original file never changes. Phones start in the Text View, because a whole page is too small to read there.
+
+Word files are converted to PDF on the server when they are uploaded:
+
+1. **Microsoft Word** (Windows only), driven through PowerShell. Nothing extra to install if Word is on the machine. It gives the closest match to what the student sees in Word. Word runs hidden and closes after each file.
+2. **LibreOffice**, if Word isn't available. Install it from libreoffice.org; the app finds it in `C:\Program Files\LibreOffice`, or set `SOFFICE_PATH`. Fonts the student used but the machine lacks are substituted, so line breaks can shift.
+3. If neither is available, the review shows the text view with a note saying why.
+
+Highlights are placed by matching the review's lines to text on the page. Most land exactly; two-column layouts, text boxes and tables sometimes don't, and those lines are listed under the page so they can still be opened. A scanned PDF can't be reviewed at all (there is no text to read). Pasted text and resumes made in the builder have no original file, so they show the text view. A re-review is of the edited text, so it shows the text view too.
+
+Uploaded files are student data stored in the database. **Delete Student Data Older Than N Days** removes them along with old reviews.
 
 ## Mock Mode
 

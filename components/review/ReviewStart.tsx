@@ -34,6 +34,7 @@ export function ReviewStart({
   const [source, setSource] = useState<Source>(initialResumeId ? "saved" : "upload");
   const [text, setText] = useState("");
   const [filename, setFilename] = useState<string | null>(null);
+  const [documentId, setDocumentId] = useState<string | null>(null);
   const [savedId, setSavedId] = useState<string | undefined>(initialResumeId ?? resumes[0]?.id);
   const [uploading, setUploading] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -68,6 +69,7 @@ export function ReviewStart({
       if (!res.ok) throw new Error(json.error ?? "We couldn't read that file. Try a PDF or Word document, or paste your text.");
       setText(json.text);
       setFilename(json.filename);
+      setDocumentId(json.documentId ?? null);
     } catch (e) {
       setError(e instanceof Error ? e.message : "We couldn't read that file. Try a PDF or Word document, or paste your text.");
     } finally {
@@ -90,6 +92,7 @@ export function ReviewStart({
         body: JSON.stringify({
           text: source === "saved" ? undefined : text,
           resumeId: source === "saved" ? savedId : undefined,
+          documentId: source === "upload" ? documentId : null,
           reviewType,
           docType,
           industryListId: reviewType === "RUBRIC_KEYWORDS" ? industryListId : null,

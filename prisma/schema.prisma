@@ -20,9 +20,10 @@ model User {
   isDemo    Boolean  @default(false) // seeded fictional student
   createdAt DateTime @default(now())
 
-  resumes  Resume[]
-  reviews  Review[]
-  events   UsageEvent[]
+  resumes   Resume[]
+  reviews   Review[]
+  events    UsageEvent[]
+  documents SourceDocument[]
 }
 
 model Resume {
@@ -66,6 +67,9 @@ model Review {
   postingId           String?
   posting             JobPosting? @relation(fields: [postingId], references: [id], onDelete: SetNull)
   previousReviewId    String?
+  documentId          String?
+  document            SourceDocument? @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  docLayout           Json? // where each source line sits on the original PDF pages
   overallScore        Int
   overallComment      String   @default("")
   criterionScores     Json
@@ -76,6 +80,22 @@ model Review {
 
   chats   ReviewChat[]
   actions SuggestionAction[]
+}
+
+/// The file a student uploaded for review, kept so the review can show it as it looks.
+/// Word files are converted to PDF on the server; `pdf` is null when no converter is available.
+model SourceDocument {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  filename   String
+  mimeType   String
+  original   Bytes
+  pdf        Bytes?
+  conversion String // PDF (uploaded as PDF) | WORD | LIBREOFFICE | NONE (no converter) | FAILED
+  createdAt  DateTime @default(now())
+
+  reviews Review[]
 }
 
 model ReviewChat {
@@ -118,6 +138,7 @@ model RubricCriterion {
   name        String
   description String
   weight      Int
+  category    String @default("GENERAL") // GENERAL | FORMATTING | CONTENT
   levels      Json // [{ level: 1..4, label, descriptor }]
   order       Int
 }

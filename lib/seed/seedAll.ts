@@ -12,6 +12,7 @@ import { overallFromLevels, runReview } from "../review/pipeline";
 import { STATION_IDS } from "../resume/types";
 import { refreshSuggestions } from "../admin/suggestions";
 import { withMockLlm } from "../llm";
+import { categoryFor } from "../review/categories";
 
 // Small deterministic PRNG so every reset produces the same demo.
 let seed = 1821;
@@ -40,6 +41,7 @@ async function seedInner() {
   await db.suggestionAction.deleteMany();
   await db.reviewChat.deleteMany();
   await db.review.deleteMany();
+  await db.sourceDocument.deleteMany();
   await db.coachSession.deleteMany();
   await db.resume.deleteMany();
   await db.usageEvent.deleteMany();
@@ -59,7 +61,7 @@ async function seedInner() {
     db.rubric.create({
       data: {
         name, version, status, appliesTo, notes: RUBRIC_NOTE, changeNote, publishedAt, createdBy: "CDD Staff (Demo)",
-        criteria: { create: crit.map((c, i) => ({ key: c.key, name: c.name, description: c.description, weight: c.weight, levels: c.levels, order: i })) },
+        criteria: { create: crit.map((c, i) => ({ key: c.key, name: c.name, description: c.description, weight: c.weight, category: categoryFor(c.key), levels: c.levels, order: i })) },
       },
     });
   const v0 = await mkRubric("Resume Rubric", 0, "ARCHIVED", "RESUME", RESUME_RUBRIC_V0, new Date(START - 30 * DAY), "Original checklist-style rubric.");
